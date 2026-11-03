@@ -272,7 +272,7 @@ export default function VoiceSimulator() {
         <p role="status" className={`rounded-full px-3 py-1.5 text-xs font-bold ${callState === 'connected' ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>{status}</p>
       </div>
       <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-        Vous échangez avec une IA. Les rendez-vous, SMS et alertes sont simulés. Utilisez des informations fictives. L’audio est traité par OpenAI pour la conversation.
+        Vous échangez avec une IA. Les rendez-vous, SMS et alertes sont simulés. Utilisez des informations fictives.
       </p>
       {notice && <p role={callState === 'error' ? 'alert' : 'status'} className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">{notice}</p>}
       <div className="my-5 grid gap-3 sm:grid-cols-3" aria-label="Scénarios de démonstration">
