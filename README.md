@@ -2,6 +2,8 @@
 
 An enterprise-grade, multi-tenant voice calling and SMS automation platform built with **Next.js 16 (App Router)**, **TypeScript**, **Prisma 7**, **PostgreSQL**, **Better Auth**, **Vapi**, **Twilio**, and **OpenAI**.
 
+The homepage includes a French **GPT-Live voice demo** for service discovery, healthcare reception and building services. See [GPT-Live demo setup and verification](docs/GPT_LIVE_DEMO.md) for model access, local startup and public deployment requirements.
+
 This application completely replaces and modernizes the legacy Make.com scenarios, **replaces Google Calendar with an internal database-backed calendar & iCal synchronization feed**, **replaces JotForm with a native, high-end Next.js quote intake portal**, and **secures operational mission control with Better Auth**.
 
 ---

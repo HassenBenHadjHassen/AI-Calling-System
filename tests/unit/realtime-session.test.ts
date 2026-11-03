@@ -1,84 +1,108 @@
-import { describe, it, expect, vi } from 'vitest';
-import { POST } from '@/app/api/realtime-session/route';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
-describe('Realtime Session Route (/api/realtime-session)', () => {
-  it('handles sector and options with OpenAI mock for gpt-realtime-2.1-mini and Marin voice', async () => {
-    // Mock global fetch for OpenAI realtime client_secrets endpoint
-    const originalFetch = global.fetch;
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        value: 'ek_test_token_12345',
-        expires_at: 1793122449,
-        session: {
-          id: 'sess_12345',
-          model: 'gpt-realtime-2.1-mini',
-        },
-      }),
-    } as any);
+const settings = vi.hoisted(() => ({
+  OPENAI_API_KEY: 'sk-test-demo', APP_URL: 'http://localhost:3000',
+  OPENAI_LIVE_MODEL: 'gpt-live-1', OPENAI_LIVE_BACKEND_MODEL: 'gpt-5.6-terra',
+}));
+vi.mock('@/lib/env', () => ({ env: settings }));
+vi.mock('@/lib/services/stripe-config.service', () => ({ StripeConfigService: { getConfig: () => ({
+  starterMonthlyPrice: 99, starterAnnualPrice: 79, starterMinutes: 200,
+  proMonthlyPrice: 199, proAnnualPrice: 159, proMinutes: 650,
+  enterpriseMonthlyPrice: 499, enterpriseAnnualPrice: 399, enterpriseMinutes: 2000,
+}) } }));
 
-    try {
-      const req = new NextRequest('http://localhost:3000/api/realtime-session', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          sector: 'sante',
-          voice: 'marin',
-          model: 'gpt-realtime-2.1-mini',
-        }),
-      });
+const sdp = 'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n';
+const result = { session: { id: 'live_opaque_id' }, transport: { type: 'webrtc' as const, sdp: 'v=0\r\nanswer' } };
+let post: typeof import('@/app/api/realtime-session/route').POST;
+let create: ReturnType<typeof vi.spyOn>;
+function request(body: unknown = { sector: 'voxflow', sdp }, origin: string | null = 'http://localhost:3000', ip = '192.0.2.1') {
+  return new NextRequest('http://localhost:3000/api/realtime-session', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...(origin ? { origin } : {}), 'x-forwarded-for': ip },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+}
 
-      const res = await POST(req);
-      expect(res.status).toBe(200);
+beforeEach(async () => {
+  vi.resetModules();
+  vi.stubEnv('OPENAI_API_KEY', 'sk-test-demo');
+  const { Live } = await import('openai/resources/live/live');
+  create = vi.spyOn(Live.prototype, 'create').mockResolvedValue(result);
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  ({ POST: post } = await import('@/app/api/realtime-session/route'));
+});
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 
-      const json = await res.json();
-      expect(json.success).toBe(true);
-      expect(json.clientSecret).toBe('ek_test_token_12345');
-      expect(json.model).toBe('gpt-realtime-2.1-mini');
-      expect(json.voice).toBe('marin');
-      expect(json.reasoningEffort).toBe('medium');
-      expect(json.sector).toBe('sante');
-    } finally {
-      global.fetch = originalFetch;
-    }
+describe('Homepage GPT-Live session', () => {
+  it.each(['voxflow', 'sante', 'btp'])('exchanges SDP with a server-owned GPT-Live configuration for %s', async (sector) => {
+    const response = await post(request({ sector, sdp }));
+    expect(response.status).toBe(201);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const body = await response.text();
+    expect(JSON.parse(body)).toEqual(result);
+    const config = create.mock.calls[0][0];
+    expect(config.transport).toEqual({ type: 'webrtc', sdp });
+    expect(config.session).toMatchObject({ model: 'gpt-live-1', store: false, audio: { output: { voice: 'marin' } }, delegation: { type: 'responses', responses: { model: 'gpt-5.6-terra' } } });
+    expect(config.session.instructions).toContain('simulations');
+    expect(config.session.delegation.responses.instructions).toContain('Starter 99/mois');
+    expect(config.session.client.data_channel.allowed_client_events).not.toContain('session.update');
+    expect(body).not.toContain('sk-test-demo');
   });
 
-  it('handles quota exhaustion gracefully', async () => {
-    const originalFetch = global.fetch;
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 429,
-      json: async () => ({
-        error: {
-          code: 'insufficient_quota',
-          message: 'You have no credits remaining.',
-        },
-      }),
-    } as any);
+  it.each([{}, null, [], { sector: 'unknown', sdp }, { sector: 'btp', sdp: 'invalid' }, { sector: 'btp', sdp, model: 'untrusted-model' }, '{broken'])('rejects malformed or caller-controlled session configuration: %j', async (body) => {
+    const response = await post(request(body));
+    expect(response.status).toBe(400);
+    expect(create).not.toHaveBeenCalled();
+  });
 
-    try {
-      const req = new NextRequest('http://localhost:3000/api/realtime-session', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          sector: 'btp',
-        }),
-      });
+  it('rejects oversized input before reaching OpenAI', async () => {
+    expect((await post(request({ sector: 'btp', sdp: 'v=0 m=audio' + 'x'.repeat(70_000) }))).status).toBe(413);
+    expect(create).not.toHaveBeenCalled();
+  });
 
-      const res = await POST(req);
-      expect(res.status).toBe(429);
+  it.each([null, 'https://unrelated.example'])('rejects missing or cross-site origins: %s', async (origin) => {
+    expect((await post(request({ sdp }, origin))).status).toBe(403);
+    expect(create).not.toHaveBeenCalled();
+  });
 
-      const json = await res.json();
-      expect(json.error).toBe('QUOTA_EXHAUSTED');
-      expect(json.fallbackAvailable).toBe(true);
-    } finally {
-      global.fetch = originalFetch;
-    }
+  it('returns a setup error without contacting OpenAI for placeholder credentials', async () => {
+    vi.stubEnv('OPENAI_API_KEY', 'sk-proj-xxxxxxxx');
+    const response = await post(request());
+    expect(response.status).toBe(503);
+    expect((await response.json()).error).toBe('CONFIG_ERROR');
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('limits anonymous session starts and allows a new time window', async () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    for (let i = 0; i < 3; i++) expect((await post(request())).status).toBe(201);
+    const limited = await post(request());
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('retry-after')).toBe('600');
+    expect(create).toHaveBeenCalledTimes(3);
+    clock.mockReturnValue(1_600_001);
+    expect((await post(request())).status).toBe(201);
+  });
+
+  it('caps total session starts even when forwarded IPs change', async () => {
+    for (let i = 0; i < 30; i++) expect((await post(request({ sdp }, undefined, `192.0.2.${i}`))).status).toBe(201);
+    expect((await post(request({ sdp }, undefined, '192.0.2.100'))).status).toBe(429);
+  });
+
+  it('does not expose provider error details or secrets', async () => {
+    const { default: OpenAI } = await import('openai');
+    create.mockRejectedValue(new OpenAI.APIError(429, { code: 'insufficient_quota' }, 'Private provider diagnostics sk-sensitive', new Headers()));
+    const response = await post(request());
+    expect(response.status).toBe(503);
+    const body = await response.json();
+    expect(body.error).toBe('QUOTA_EXHAUSTED');
+    expect(JSON.stringify(body)).not.toMatch(/sk-sensitive|Private provider/);
+  });
+
+  it('handles connection failures without a scripted fallback', async () => {
+    create.mockRejectedValue(new Error('Private network details'));
+    const response = await post(request());
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ error: 'CONNECTION_ERROR' });
   });
 });

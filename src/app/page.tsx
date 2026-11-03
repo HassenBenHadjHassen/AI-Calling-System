@@ -55,7 +55,7 @@ export default function HomePage() {
               href="#demo"
               className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-sm sm:text-base transition-all shadow-lg shadow-amber-500/25 hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>🎙️</span> Tester la Démonstration Vocale
+              <span>🎙️</span> Tester la Démo GPT-Live
             </a>
             <a
               href="#roi-calculator"
@@ -95,11 +95,11 @@ export default function HomePage() {
               🎙️ Démonstration Interactive en Direct
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Testez notre assistant vocal intelligent en direct
+              Parlez à notre assistant GPT-Live en direct
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Décrochez le standard virtuel, parlez à la voix ou par message : découvrez comment l&apos;IA comprend instantanément vos clients,
-              consulte vos disponibilités et déclenche les devis par SMS sans interrompre vos journées.
+              Choisissez votre secteur, puis parlez ou écrivez à notre assistante IA.
+              Découvrez l&apos;accueil client, les demandes de rendez-vous et les devis dans une conversation en direct, avec des actions simulées.
             </p>
           </div>
 

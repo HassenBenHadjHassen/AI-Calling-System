@@ -25,8 +25,8 @@ export default function DemoPage() {
             Vivez l&apos;expérience d&apos;un accueil téléphonique par IA en direct
           </h1>
           <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Testez la fluidité de nos agents vocaux en temps réel. Parlez à la voix ou écrivez : observez comment l&apos;IA comprend chaque phrase, 
-            verrouille les créneaux dans vos agendas et transmet des devis par SMS sans délai.
+            Parlez ou écrivez à notre assistante GPT-Live en français. Testez l&apos;accueil client,
+            une demande de rendez-vous ou un devis : les actions sont simulées, sans envoi de SMS ni réservation réelle.
           </p>
         </section>
 
