@@ -46,7 +46,7 @@ const envSchema = z.object({
   // OpenAI
   OPENAI_API_KEY: z.string().optional().default('sk-mock-openai-key'),
   OPENAI_MODEL: z.string().default('gpt-4o-mini'),
-  OPENAI_LIVE_MODEL: z.string().min(1).default('gpt-live-1'),
+  OPENAI_LIVE_MODEL: z.string().min(1).default('gpt-live-1.2'),
   OPENAI_LIVE_VOICE: z.string().trim().optional().transform((voice) => voice || 'brise'),
   OPENAI_LIVE_BACKEND_MODEL: z.string().min(1).default('gpt-5.6-terra'),
 

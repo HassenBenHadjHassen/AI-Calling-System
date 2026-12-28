@@ -21,8 +21,12 @@ const tools: FunctionTool[] = [
   demoTool('request_human_callback', 'Afficher la demande de rappel sans programmer d’appel.', { topic: 'Objet du rappel' }),
 ];
 
-export function buildLiveDemoSession(sectorId: DemoSector): MediaSessionConfig {
+// The Live API accepts this startup field before the installed SDK types include it.
+type DemoSessionConfig = MediaSessionConfig & { speech_eagerness?: 'low' };
+
+export function buildLiveDemoSession(sectorId: DemoSector): DemoSessionConfig {
   const sector = DEMO_SECTORS.find((item) => item.id === sectorId)!;
+  const legacyModel = env.OPENAI_LIVE_MODEL === 'gpt-live-1';
   const config = StripeConfigService.getConfig();
   const facts = `VoxFlow AI propose l’accueil téléphonique automatisé, la qualification des appels, les demandes de rendez-vous, les liens de devis et le suivi SMS.
 Les scénarios présentés sont la santé et les soins à domicile, le bâtiment et les artisans, et l’accueil général des entreprises.
@@ -51,8 +55,8 @@ Interruption policy: Si la personne t’interrompt, arrête de parler, écoute j
 
 Delegation policy:
 Backend tools: renseignements sur les offres et tarifs, demandes de rendez-vous, devis, rappel et priorité.
-Generate <|SpawnThinking|> pour les questions de fond, les demandes suffisamment précises et les corrections qui changent une demande déjà traitée.
-Do not generate <|SpawnThinking|> pour les salutations, hésitations, répétitions ou courtes clarifications. Attends le résultat avant de répondre sur le fond.
+${legacyModel ? 'Generate <|SpawnThinking|>' : 'Délègue au backend'} pour les questions de fond, les demandes suffisamment précises et les corrections qui changent une demande déjà traitée.
+${legacyModel ? 'Do not generate <|SpawnThinking|>' : 'Ne délègue pas'} pour les salutations, hésitations, répétitions ou courtes clarifications. Attends le résultat avant de répondre sur le fond.
 ${demoRules}`;
 
   const backend = `${facts}
@@ -64,6 +68,7 @@ Réponds uniquement avec les faits disponibles, sans inventer de disponibilités
 
   return {
     model: env.OPENAI_LIVE_MODEL, store: false,
+    ...(!legacyModel && { speech_eagerness: 'low' as const }),
     audio: { output: { voice: env.OPENAI_LIVE_VOICE } },
     instructions: conversation,
     input: [{ role: 'developer', content: [{ type: 'input_text', text: `Ouvre la conversation maintenant en disant exactement : « ${sector.greeting} »` }] }],

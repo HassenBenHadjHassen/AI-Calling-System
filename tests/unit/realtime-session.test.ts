@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 
 const settings = vi.hoisted(() => ({
   OPENAI_API_KEY: 'sk-test-demo', APP_URL: 'http://localhost:3000',
-  OPENAI_LIVE_MODEL: 'gpt-live-1', OPENAI_LIVE_BACKEND_MODEL: 'gpt-5.6-terra',
+  OPENAI_LIVE_MODEL: 'gpt-live-1.2', OPENAI_LIVE_BACKEND_MODEL: 'gpt-5.6-terra',
   OPENAI_LIVE_VOICE: 'brise',
 }));
 vi.mock('@/lib/env', () => ({ env: settings }));
@@ -43,7 +43,15 @@ describe('Homepage GPT-Live session', () => {
     expect(JSON.parse(body)).toEqual(result);
     const config = create.mock.calls[0][0];
     expect(config.transport).toEqual({ type: 'webrtc', sdp });
-    expect(config.session).toMatchObject({ model: 'gpt-live-1', store: false, audio: { output: { voice: 'brise' } }, delegation: { type: 'responses', responses: { model: 'gpt-5.6-terra' } } });
+    expect(config.session).toMatchObject({
+      model: 'gpt-live-1.2',
+      store: false,
+      speech_eagerness: 'low',
+      audio: { output: { voice: 'brise' } },
+      delegation: { type: 'responses', responses: { model: 'gpt-5.6-terra' } },
+    });
+    expect(config.session.instructions).toContain('Délègue au backend');
+    expect(config.session.instructions).not.toContain('SpawnThinking');
     for (const instructions of [config.session.instructions, config.session.delegation.responses.instructions]) {
       expect(instructions).toContain('N’emploie jamais les mots « simulation », « fictif » ou leurs variantes');
       expect(instructions).toContain('Ne prétends jamais qu’un rendez-vous est réservé');
