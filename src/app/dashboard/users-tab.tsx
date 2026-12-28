@@ -13,13 +13,13 @@ export interface UserAccount {
 }
 
 const ALL_SECTIONS = [
-  { id: 'overview', label: 'Vue d’ensemble', icon: '01', business: 'ALL' },
-  { id: 'routing', label: 'Routage des appels (entreprise assignée)', icon: '02', business: 'ALL' },
-  { id: 'calendar', label: 'Planning & Calendrier Interne', icon: '03', business: 'CABINET_MICHELLE' },
-  { id: 'appointments', label: 'Cabinet Michelle — Rendez-vous', icon: '04', business: 'CABINET_MICHELLE' },
-  { id: 'requests', label: 'Dani Bâtiment — Devis & Chantiers', icon: '05', business: 'DANI_BATIMENT' },
-  { id: 'calls', label: 'Journal d’appels vocaux', icon: '06', business: 'ALL' },
-  { id: 'users', label: 'Gestion des Comptes & Permissions', icon: '07', business: 'ALL' },
+  { id: 'overview', label: 'Vue d’ensemble', business: 'ALL' },
+  { id: 'routing', label: 'Transferts d’appels', business: 'ALL' },
+  { id: 'calendar', label: 'Calendrier', business: 'CABINET_MICHELLE' },
+  { id: 'appointments', label: 'Cabinet Michelle — Rendez-vous', business: 'CABINET_MICHELLE' },
+  { id: 'requests', label: 'Dani Bâtiment — Devis et chantiers', business: 'DANI_BATIMENT' },
+  { id: 'calls', label: 'Journal d’appels vocaux', business: 'ALL' },
+  { id: 'users', label: 'Comptes et autorisations', business: 'ALL' },
 ];
 
 export default function DashboardUsersTab({
@@ -242,7 +242,6 @@ export default function DashboardUsersTab({
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-purple-50 text-purple-600 text-lg">👥</span>
             <h2 className="font-bold text-slate-900 text-xl">Gestion des Comptes & Permissions</h2>
           </div>
           <p className="text-xs text-slate-500 mt-1">
@@ -321,7 +320,7 @@ export default function DashboardUsersTab({
                             : 'bg-slate-100 text-slate-700 border border-slate-200'
                         }`}
                       >
-                        {u.role === 'ADMIN' ? '👑 Administrateur' : '👤 Utilisateur'}
+                        {u.role === 'ADMIN' ? 'Administrateur' : 'Utilisateur'}
                       </span>
                     </td>
 
@@ -336,9 +335,9 @@ export default function DashboardUsersTab({
                             : 'bg-indigo-50 text-indigo-800 border border-indigo-200'
                         }`}
                       >
-                        {u.assignedBusiness === 'CABINET_MICHELLE' && '🩺 Cabinet Michelle'}
-                        {u.assignedBusiness === 'DANI_BATIMENT' && '🏗️ Dani Bâtiment'}
-                        {u.assignedBusiness === 'ALL' && '🏢 Tous (Super Admin)'}
+                        {u.assignedBusiness === 'CABINET_MICHELLE' && 'Cabinet Michelle'}
+                        {u.assignedBusiness === 'DANI_BATIMENT' && 'Dani Bâtiment'}
+                        {u.assignedBusiness === 'ALL' && 'Tous les établissements'}
                       </span>
                     </td>
 
@@ -425,14 +424,14 @@ export default function DashboardUsersTab({
                     onChange={(e) => setCreateForm({ ...createForm, role: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   >
-                    <option value="USER">👤 Utilisateur standard</option>
-                    <option value="ADMIN">👑 Administrateur</option>
+                    <option value="USER">Utilisateur standard</option>
+                    <option value="ADMIN">Administrateur</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Adresse Email</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Adresse de courriel</label>
                 <input
                   type="email"
                   required
@@ -466,9 +465,9 @@ export default function DashboardUsersTab({
                   onChange={(e) => handleBusinessChangeOnCreate(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 >
-                  <option value="CABINET_MICHELLE">🩺 Cabinet Michelle (Soins infirmiers uniquement)</option>
-                  <option value="DANI_BATIMENT">🏗️ Dani Bâtiment (Chantiers & Devis uniquement)</option>
-                  <option value="ALL">🏢 Tous les Établissements (Super Admin)</option>
+                  <option value="CABINET_MICHELLE">Cabinet Michelle (Soins infirmiers uniquement)</option>
+                  <option value="DANI_BATIMENT">Dani Bâtiment (Chantiers & Devis uniquement)</option>
+                  <option value="ALL">Tous les établissements</option>
                 </select>
               </div>
 
@@ -496,7 +495,6 @@ export default function DashboardUsersTab({
                           onChange={() => handleToggleSectionCreate(sec.id)}
                           className="rounded text-blue-600 focus:ring-blue-500"
                         />
-                        <span>{sec.icon}</span>
                         <span className="truncate">{sec.label}{routingRequired ? ' · automatique' : ''}</span>
                       </label>
                     );
@@ -561,8 +559,8 @@ export default function DashboardUsersTab({
                     onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   >
-                    <option value="USER">👤 Utilisateur standard</option>
-                    <option value="ADMIN">👑 Administrateur</option>
+                    <option value="USER">Utilisateur standard</option>
+                    <option value="ADMIN">Administrateur</option>
                   </select>
                 </div>
               </div>
@@ -577,9 +575,9 @@ export default function DashboardUsersTab({
                   onChange={(e) => setEditForm({ ...editForm, assignedBusiness: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 >
-                  <option value="CABINET_MICHELLE">🩺 Cabinet Michelle (Soins infirmiers uniquement)</option>
-                  <option value="DANI_BATIMENT">🏗️ Dani Bâtiment (Chantiers & Devis uniquement)</option>
-                  <option value="ALL">🏢 Tous les Établissements (Super Admin)</option>
+                  <option value="CABINET_MICHELLE">Cabinet Michelle (Soins infirmiers uniquement)</option>
+                  <option value="DANI_BATIMENT">Dani Bâtiment (Chantiers & Devis uniquement)</option>
+                  <option value="ALL">Tous les établissements</option>
                 </select>
               </div>
 
@@ -622,7 +620,6 @@ export default function DashboardUsersTab({
                           onChange={() => handleToggleSectionEdit(sec.id)}
                           className="rounded text-blue-600 focus:ring-blue-500"
                         />
-                        <span>{sec.icon}</span>
                         <span className="truncate">{sec.label}{routingRequired ? ' · automatique' : ''}</span>
                       </label>
                     );

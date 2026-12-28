@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
-export default function RoiCalculator() {
+export default function RoiCalculator({ estimatedCost = 189 }: { estimatedCost?: number }) {
   const [callsPerMonth, setCallsPerMonth] = useState<number>(350);
   const [missedRate, setMissedRate] = useState<number>(25);
   const [dealValue, setDealValue] = useState<number>(250);
@@ -17,12 +17,11 @@ export default function RoiCalculator() {
   const hoursSavedPerMonth = Math.round((callsPerMonth * 4.5) / 60);
 
   // Estimated platform subscription
-  const estimatedCost = 189; // Monthly Pro plan
   const netMonthlyProfit = Math.max(0, recoveredRevenueMonthly - estimatedCost);
   const calculatedRoi = Math.round((netMonthlyProfit / estimatedCost) * 100);
 
   return (
-    <div className="w-full bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-xl shadow-slate-200/50 text-slate-900">
+    <div className="w-full bg-white border border-slate-200/90 rounded-3xl p-3 sm:p-10 shadow-xl shadow-slate-200/50 text-slate-900">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left: Interactive Input Controls (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
@@ -130,7 +129,7 @@ export default function RoiCalculator() {
         </div>
 
         {/* Right: Revenue Recovery Result Card (5 cols) */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-amber-50/70 via-orange-50/40 to-slate-50 border border-amber-300 rounded-3xl p-6 sm:p-8 shadow-md space-y-6">
+        <div className="lg:col-span-5 bg-gradient-to-br from-amber-50/70 via-orange-50/40 to-slate-50 border border-amber-300 rounded-3xl p-3 sm:p-8 shadow-md space-y-6">
           <div className="border-b border-amber-200/80 pb-4">
             <span className="text-xs uppercase font-bold tracking-wider text-amber-900">
               Revenus Récupérés Estimés
@@ -147,7 +146,7 @@ export default function RoiCalculator() {
           </div>
 
           {/* Detailed Metric Cards */}
-          <div className="grid grid-cols-2 gap-3 text-left">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
             <div className="bg-white border border-slate-200 p-3.5 rounded-2xl shadow-2xs">
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
                 Clients / Devis Sauvés

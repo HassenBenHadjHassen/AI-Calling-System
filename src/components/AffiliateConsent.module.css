@@ -1,0 +1,33 @@
+.settings {
+  font-size: 14px;
+  color: var(--muted);
+  text-align: left;
+}
+.settings:hover { color: var(--accent); }
+.banner {
+  position: fixed;
+  z-index: 40;
+  bottom: 20px;
+  right: 20px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 22px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 12px 50px #24232121;
+  font-size: 15px;
+}
+.banner p { margin: 10px 0 16px; max-width: none; line-height: 1.55; font-size: 14px; }
+.actions { display: flex; gap: 10px; }
+.actions button {
+  flex: 1;
+  background: var(--cream);
+  padding: 10px;
+  font-weight: 560;
+  border-radius: 100px;
+}
+.actions button:last-child { background: var(--accent); color: white; }
+.actions button:disabled { opacity: .6; }
+@media (max-width: 500px) {
+  .banner { right: 16px; bottom: 16px; padding: 16px; }
+}

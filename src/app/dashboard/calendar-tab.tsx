@@ -803,7 +803,7 @@ export default function DashboardCalendarTab({
         {/* Date Navigation & View Switcher Row */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Navigation Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleJumpToToday}
@@ -842,7 +842,7 @@ export default function DashboardCalendarTab({
                 title="Choisir une date spécifique"
               >
                 <CalendarIcon className="w-3.5 h-3.5 text-slate-500" />
-                <span className="truncate max-w-[240px] sm:max-w-none">{navigationDateLabel}</span>
+                <span className="truncate max-w-[190px] sm:max-w-none">{navigationDateLabel}</span>
               </button>
 
               {/* Hidden Native Date Input for Direct Picker */}

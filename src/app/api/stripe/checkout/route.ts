@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { StripeService } from '@/lib/services/stripe.service';
+import { AFFILAE_COOKIE, affilaeConfig, isClickId } from '@/lib/services/affilae';
 import { logger } from '@/lib/logger';
 
 const CheckoutPayloadSchema = z.object({
@@ -29,7 +30,9 @@ export async function POST(req: NextRequest) {
 
     const { planId, interval, customerEmail, businessName, successUrl, cancelUrl } = parseResult.data;
 
+    const clickId = req.cookies.get(AFFILAE_COOKIE)?.value;
     const result = await StripeService.createCheckoutSession({
+      affilaeClickId: affilaeConfig() && isClickId(clickId) ? clickId : undefined,
       planId,
       interval,
       customerEmail: customerEmail || undefined,
@@ -50,12 +53,13 @@ export async function POST(req: NextRequest) {
         interval,
       },
     });
-  } catch (error: any) {
-    logger.error('[API /api/stripe/checkout Error]', { error: error?.message || error });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Erreur interne';
+    logger.error('[API /api/stripe/checkout Error]', { error: message });
     return NextResponse.json(
       {
         error: 'Échec de création de la session de paiement',
-        message: error?.message || 'Erreur interne',
+        message,
       },
       { status: 500 }
     );

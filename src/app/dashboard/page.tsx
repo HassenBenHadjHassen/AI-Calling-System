@@ -1,3 +1,7 @@
+import { Wordmark } from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import styles from '../home.module.css';
+import { CalendarDays, CalendarCheck, ChartNoAxesCombined, FileText, List, Phone, PhoneForwarded, Users, Wallet, Settings2 } from 'lucide-react';
 import { db } from '@/lib/db';
 import Link from 'next/link';
 import { Prisma } from '@prisma/client';
@@ -229,37 +233,37 @@ export default async function DashboardPage({
     {
       id: 'overview',
       label: 'Vue d’ensemble',
-      icon: '01',
+      icon: ChartNoAxesCombined,
       visible: allowedSectionsList.includes('overview'),
     },
     {
       id: 'calendar',
-      label: 'Planning & Calendrier Interne',
-      icon: '02',
+      label: 'Calendrier',
+      icon: CalendarDays,
       visible: !isDaniOnly && allowedSectionsList.includes('calendar'),
     },
     {
       id: 'appointments',
-      label: `Cabinet Michelle — Rendez-vous (${appointments.length})`,
-      icon: '03',
+      label: `Rendez-vous (${appointments.length})`,
+      icon: CalendarCheck,
       visible: !isDaniOnly && allowedSectionsList.includes('appointments'),
     },
     {
       id: 'requests',
-      label: `Dani Bâtiment — Devis (${serviceRequests.length})`,
-      icon: '04',
+      label: `Devis (${serviceRequests.length})`,
+      icon: FileText,
       visible: !isMichelleOnly && allowedSectionsList.includes('requests'),
     },
     {
       id: 'calls',
-      label: `Journal d’appels (${callRecords.length})`,
-      icon: '05',
+      label: `Appels (${callRecords.length})`,
+      icon: Phone,
       visible: allowedSectionsList.includes('calls'),
     },
     {
       id: 'routing',
-      label: 'Routage des appels',
-      icon: '06',
+      label: 'Transferts',
+      icon: PhoneForwarded,
       visible:
         isAdmin ||
         allowedSectionsList.includes('routing') ||
@@ -268,26 +272,26 @@ export default async function DashboardPage({
     },
     {
       id: 'users',
-      label: 'Gestion des Accès & Comptes',
-      icon: '07',
+      label: 'Comptes',
+      icon: Users,
       visible: isAdmin && allowedSectionsList.includes('users'),
     },
     {
       id: 'logs',
-      label: 'Journal & Logs Système',
-      icon: '08',
+      label: 'Journal système',
+      icon: List,
       visible: isAdmin || allowedSectionsList.includes('logs'),
     },
     {
       id: 'billing',
-      label: 'Facturation & Stripe',
-      icon: '09',
+      label: 'Facturation',
+      icon: Wallet,
       visible: true,
     },
     {
       id: 'stripe-admin',
-      label: 'Tarifs & Abonnements',
-      icon: '10',
+      label: 'Tarifs',
+      icon: Settings2,
       visible: isAdmin,
     },
   ];
@@ -331,39 +335,17 @@ export default async function DashboardPage({
   const totalCallsCount = callRecords.length;
 
   return (
-    <div className="dashboard-shell min-h-screen bg-slate-50 text-slate-800 font-sans pb-16">
-      {/* Top Navigation Bar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="brand-mark flex items-center justify-center font-bold" aria-hidden="true">
-              A/
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-slate-900 leading-tight">
-                {isMichelleOnly
-                  ? 'Cabinet Michelle — Espace Soins'
-                  : isDaniOnly
-                  ? 'Dani Bâtiment — Espace Devis'
-                  : 'Centre de Gestion d’Appels Multi-Tenants'}
-              </h1>
-              <p className="text-xs text-slate-500">
-                {isMichelleOnly
-                  ? 'Soins Infirmiers & Planning Médical'
-                  : isDaniOnly
-                  ? 'Chantiers, Rénovation & Devis Clients'
-                  : 'Cabinet Michelle • Dani Bâtiment'}
-              </p>
-            </div>
+    <div className={styles.home + " dashboard-shell"}>
+      <header className={styles.header}>
+        <div className={styles.wrap}>
+          <div className="flex items-center gap-5">
+            <Wordmark />
+            <h1 className="hidden lg:block border-l border-[#e6e2dc] pl-5 text-base font-semibold">
+              {isMichelleOnly ? 'Cabinet Michelle' : isDaniOnly ? 'Dani Bâtiment' : 'Tableau de bord'}
+            </h1>
           </div>
-
           <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition-colors"
-            >
-              <span>←</span> Site Public
-            </Link>
+            <Link href="/" className="hidden md:block">Site public</Link>
             <UserNav
               user={{
                 name: dbUser?.name || session.user.name,
@@ -379,8 +361,8 @@ export default async function DashboardPage({
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
         <section className="dashboard-intro" aria-label="Bienvenue">
           <div>
-            <h2>Bonjour, {(dbUser?.name || session.user.name || 'équipe').trim().split(/\s+/)[0]}</h2>
-            <p>Les conversations qui comptent, dans un espace conçu pour décider vite.</p>
+            <h2>Bonjour, <em>{(dbUser?.name || session.user.name || 'équipe').trim().split(/\s+/)[0]}</em></h2>
+            <p>{isMichelleOnly ? 'Cabinet Michelle' : isDaniOnly ? 'Dani Bâtiment' : 'Cabinet Michelle et Dani Bâtiment'} · Suivi des appels et des demandes</p>
           </div>
         </section>
 
@@ -391,8 +373,7 @@ export default async function DashboardPage({
             <>
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">RDV Confirmés</span>
-                  <span className="p-2 rounded-xl bg-teal-50 text-teal-600 text-sm">01</span>
+                  <span className="text-sm font-semibold text-slate-600">Rendez-vous confirmés</span>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
                   <span className="text-3xl font-extrabold text-slate-900">{confirmedCount}</span>
@@ -407,8 +388,7 @@ export default async function DashboardPage({
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">RDV En Attente SMS</span>
-                  <span className="p-2 rounded-xl bg-amber-50 text-amber-600 text-sm">02</span>
+                  <span className="text-sm font-semibold text-slate-600">En attente de réponse</span>
                 </div>
                 <div className="mt-3">
                   <span className="text-3xl font-extrabold text-slate-900">{pendingAppointmentsCount}</span>
@@ -418,8 +398,7 @@ export default async function DashboardPage({
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Soins Urgents</span>
-                  <span className="p-2 rounded-xl bg-rose-50 text-rose-600 text-sm">03</span>
+                  <span className="text-sm font-semibold text-slate-600">Soins urgents</span>
                 </div>
                 <div className="mt-3">
                   <span className="text-3xl font-extrabold text-rose-700">{urgentCount}</span>
@@ -429,8 +408,7 @@ export default async function DashboardPage({
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Appels Soins Reçus</span>
-                  <span className="p-2 rounded-xl bg-blue-50 text-blue-600 text-sm">04</span>
+                  <span className="text-sm font-semibold text-slate-600">Appels reçus</span>
                 </div>
                 <div className="mt-3">
                   <span className="text-3xl font-extrabold text-slate-900">{totalCallsCount}</span>
@@ -443,8 +421,7 @@ export default async function DashboardPage({
             <>
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Devis Reçus & Complétés</span>
-                  <span className="p-2 rounded-xl bg-emerald-50 text-emerald-600 text-sm">01</span>
+                  <span className="text-sm font-semibold text-slate-600">Devis complétés</span>
                 </div>
                 <div className="mt-3">
                   <span className="text-3xl font-extrabold text-slate-900">{devisCompletedCount}</span>
@@ -454,8 +431,7 @@ export default async function DashboardPage({
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Devis En Attente Lien</span>
-                  <span className="p-2 rounded-xl bg-amber-50 text-amber-600 text-sm">02</span>
+                  <span className="text-sm font-semibold text-slate-600">Devis en attente</span>
                 </div>
                 <div className="mt-3">
                   <span className="text-3xl font-extrabold text-slate-900">{devisPendingCount}</span>
@@ -465,8 +441,7 @@ export default async function DashboardPage({
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Demandes</span>
-                  <span className="p-2 rounded-xl bg-blue-50 text-blue-600 text-sm">03</span>
+                  <span className="text-sm font-semibold text-slate-600">Demandes reçues</span>
                 </div>
                 <div className="mt-3">
                   <span className="text-3xl font-extrabold text-slate-900">{serviceRequests.length}</span>
@@ -476,8 +451,7 @@ export default async function DashboardPage({
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Appels Chantiers Reçus</span>
-                  <span className="p-2 rounded-xl bg-purple-50 text-purple-600 text-sm">04</span>
+                  <span className="text-sm font-semibold text-slate-600">Appels reçus</span>
                 </div>
                 <div className="mt-3">
                   <span className="text-3xl font-extrabold text-slate-900">{totalCallsCount}</span>
@@ -490,8 +464,7 @@ export default async function DashboardPage({
             <>
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">RDV Confirmés</span>
-                  <span className="p-2 rounded-xl bg-emerald-50 text-emerald-600 text-sm">01</span>
+                  <span className="text-sm font-semibold text-slate-600">Rendez-vous confirmés</span>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
                   <span className="text-3xl font-extrabold text-slate-900">{confirmedCount}</span>
@@ -501,24 +474,22 @@ export default async function DashboardPage({
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">Cabinet Michelle (Inscrits au planning)</p>
+                <p className="text-xs text-slate-500 mt-1">Cabinet Michelle</p>
               </div>
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">RDV En Attente SMS</span>
-                  <span className="p-2 rounded-xl bg-amber-50 text-amber-600 text-sm">02</span>
+                  <span className="text-sm font-semibold text-slate-600">En attente de réponse</span>
                 </div>
                 <div className="mt-3">
                   <span className="text-3xl font-extrabold text-slate-900">{pendingAppointmentsCount}</span>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">En attente de réponse du patient</p>
+                <p className="text-xs text-slate-500 mt-1">Confirmation par SMS</p>
               </div>
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Devis Reçus &bull; Portail</span>
-                  <span className="p-2 rounded-xl bg-blue-50 text-blue-600 text-sm">03</span>
+                  <span className="text-sm font-semibold text-slate-600">Devis reçus</span>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
                   <span className="text-3xl font-extrabold text-slate-900">{devisCompletedCount}</span>
@@ -528,18 +499,17 @@ export default async function DashboardPage({
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">Dani Bâtiment (Portail web natif)</p>
+                <p className="text-xs text-slate-500 mt-1">Dani Bâtiment</p>
               </div>
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Appels Traités</span>
-                  <span className="p-2 rounded-xl bg-purple-50 text-purple-600 text-sm">04</span>
+                  <span className="text-sm font-semibold text-slate-600">Appels traités</span>
                 </div>
                 <div className="mt-3">
                   <span className="text-3xl font-extrabold text-slate-900">{totalCallsCount}</span>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">Flux vocaux gérés par IA</p>
+                <p className="text-xs text-slate-500 mt-1">Appels pris par VoxFlow</p>
               </div>
             </>
           )}
@@ -553,6 +523,7 @@ export default async function DashboardPage({
               return (
                 <Link
                   key={tab.id}
+                  aria-current={active ? "page" : undefined}
                   href={`/dashboard?tab=${tab.id}`}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                     active
@@ -560,7 +531,7 @@ export default async function DashboardPage({
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  <span>{tab.icon}</span>
+                  <tab.icon size={16} aria-hidden="true" />
                   <span>{tab.label}</span>
                 </Link>
               );
@@ -577,7 +548,7 @@ export default async function DashboardPage({
                 <div className="p-5 border-b border-slate-100 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <span className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-sm">
-                      🩺
+                      <CalendarCheck size={18} />
                     </span>
                     <div>
                       <h2 className="font-bold text-slate-900 text-base">Cabinet Michelle &bull; Rendez-vous récents</h2>
@@ -652,10 +623,10 @@ export default async function DashboardPage({
                 <div className="p-5 border-b border-slate-100 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-sm">
-                      🏗️
+                      <FileText size={18} />
                     </span>
                     <div>
-                      <h2 className="font-bold text-slate-900 text-base">Dani Bâtiment &bull; Devis & Demandes</h2>
+                      <h2 className="font-bold text-slate-900 text-base">Dani Bâtiment &bull; Demandes de devis</h2>
                       <p className="text-xs text-slate-500">Artisan bâtiment & travaux</p>
                     </div>
                   </div>
@@ -695,7 +666,7 @@ export default async function DashboardPage({
                                 : 'bg-amber-50 text-amber-700 border border-amber-200'
                             }`}
                           >
-                            {req.status === 'COMPLETED' ? 'Formulaire Reçu' : 'Lien SMS Envoyé'}
+                            {req.status === 'COMPLETED' ? 'Formulaire reçu' : 'Lien SMS envoyé'}
                           </span>
                           <span className="text-2xs text-slate-400 block mt-1">
                             {new Date(req.createdAt).toLocaleDateString('fr-FR')}
@@ -790,7 +761,7 @@ export default async function DashboardPage({
                                 : 'bg-amber-50 text-amber-700 border border-amber-200'
                             }`}
                           >
-                            {appt.status === 'CONFIRMED_URGENT' && '🚨'}
+                            {appt.status === 'CONFIRMED_URGENT' && 'Urgent'}
                             {appt.status === 'CONFIRMED' || appt.status === 'CONFIRMED_URGENT'
                               ? 'Confirmé'
                               : appt.status === 'REFUSED'
@@ -812,7 +783,7 @@ export default async function DashboardPage({
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
             <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="font-bold text-slate-900 text-lg">Demandes de Devis &bull; Dani Bâtiment</h2>
+                <h2 className="font-bold text-slate-900 text-lg">Demandes de devis &bull; Dani Bâtiment</h2>
                 <p className="text-xs text-slate-500">Gestion des demandes et liens formulaires clients</p>
               </div>
 
@@ -846,7 +817,7 @@ export default async function DashboardPage({
                     <th className="py-3 px-6">Téléphone</th>
                     <th className="py-3 px-6">Motif</th>
                     <th className="py-3 px-6">Coordonnées / Adresse</th>
-                    <th className="py-3 px-6">Statut Devis</th>
+                    <th className="py-3 px-6">Statut du devis</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -887,13 +858,13 @@ export default async function DashboardPage({
                                 : 'bg-amber-50 text-amber-700 border border-amber-200'
                             }`}
                           >
-                            {req.status === 'COMPLETED' ? 'Formulaire Reçu' : 'Lien SMS Envoyé'}
+                            {req.status === 'COMPLETED' ? 'Formulaire reçu' : 'Lien SMS envoyé'}
                           </span>
                           <div className="pt-1">
                             <Link
                               href={`/devis/${encodeURIComponent(req.vapiCallId)}`}
                               target="_blank"
-                              className="text-2xs font-semibold text-amber-600 hover:text-amber-700 underline inline-flex items-center gap-1"
+                              className="text-2xs font-semibold text-[var(--accent)] hover:text-[#ac3d10] underline inline-flex items-center gap-1"
                             >
                               <span>Ouvrir formulaire client</span>
                               <span>↗</span>
@@ -913,7 +884,7 @@ export default async function DashboardPage({
         {currentTab === 'calls' && (
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
             <div className="p-5 border-b border-slate-200">
-              <h2 className="font-bold text-slate-900 text-lg">Journal des Appels Vocaux</h2>
+              <h2 className="font-bold text-slate-900 text-lg">Journal des appels</h2>
               <p className="text-xs text-slate-500">
                 {isMichelleOnly
                   ? 'Historique des appels pour le Cabinet Michelle'
@@ -985,7 +956,7 @@ export default async function DashboardPage({
 
         {/* TAB: BILLING & STRIPE SUBSCRIPTION */}
         {currentTab === 'billing' && (
-          <BillingTab userRole={dbUser?.role} assignedBusiness={dbUser?.assignedBusiness} />
+          <BillingTab />
         )}
 
         {/* TAB: ADMIN PLAN PRICES & QUOTAS */}
@@ -1013,6 +984,7 @@ export default async function DashboardPage({
           />
         )}
       </main>
+      <Footer />
     </div>
   );
 }

@@ -98,12 +98,12 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
       setLastUpdated(data.config?.lastUpdated || new Date().toISOString());
       setNotification({
         type: 'success',
-        text: '✅ Nouveaux tarifs enregistrés avec succès ! Le site public et les paiements sont immédiatement synchronisés.',
+        text: 'Nouveaux tarifs enregistrés. Le site public et les paiements sont immédiatement synchronisés.',
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       setNotification({
         type: 'error',
-        text: err.message || 'Impossible d’enregistrer les tarifs.',
+        text: err instanceof Error ? err.message : 'Impossible d’enregistrer les tarifs.',
       });
     } finally {
       setIsSaving(false);
@@ -124,7 +124,6 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            <span>🏷️</span>
             <span>Tarifs &amp; Formules d&apos;Abonnement</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -137,9 +136,9 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-amber-500/20 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
+            className="px-6 py-3 rounded-xl bg-[var(--accent)] hover:bg-[#ac3d10] text-white font-extrabold text-xs sm:text-sm  transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
           >
-            {isSaving ? 'Enregistrement en cours...' : '💾 Enregistrer les Nouveaux Tarifs ➔'}
+            {isSaving ? 'Enregistrement en cours...' : 'Enregistrer les tarifs'}
           </button>
         </div>
       </div>
@@ -192,7 +191,7 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
                     step="1"
                     value={starterMonthlyPrice}
                     onChange={(e) => setStarterMonthlyPrice(Number(e.target.value) || 0)}
-                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-slate-300 bg-white text-base font-black text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-slate-300 bg-white text-base font-black text-slate-900 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                     € HT / m
@@ -215,7 +214,7 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
                     step="1"
                     value={starterAnnualPrice}
                     onChange={(e) => setStarterAnnualPrice(Number(e.target.value) || 0)}
-                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-slate-300 bg-white text-base font-black text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-slate-300 bg-white text-base font-black text-slate-900 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                     € HT / m
@@ -241,7 +240,7 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
                     step="10"
                     value={starterMinutes}
                     onChange={(e) => setStarterMinutes(Number(e.target.value) || 0)}
-                    className="w-full pl-3.5 pr-16 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500"
+                    className="w-full pl-3.5 pr-16 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-[var(--accent)]"
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
                     minutes
@@ -265,19 +264,19 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
         </div>
 
         {/* Card 2: Pro / Cabinet (Highlighted) */}
-        <div className="bg-white border-2 border-amber-400/90 rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-6 shadow-sm ring-1 ring-amber-400/20">
+        <div className="bg-white border-2 border-[#e6e2dc] rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-6 shadow-sm ">
           <div>
-            <div className="flex items-center justify-between pb-4 border-b border-amber-200">
+            <div className="flex items-center justify-between pb-4 border-b border-[#e6e2dc]">
               <div>
                 <h3 className="font-black text-slate-900 text-lg flex items-center gap-1.5">
                   <span>2. Pro / Cabinet</span>
-                  <span className="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-extrabold uppercase">
+                  <span className="text-[10px] bg-[var(--accent)] text-white px-2 py-0.5 rounded-full font-extrabold uppercase">
                     Populaire
                   </span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">Cabinets médicaux &amp; PME (3 lignes)</p>
               </div>
-              <span className="text-2xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+              <span className="text-2xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#fff2e9] text-[var(--accent)] border border-[#e6e2dc]">
                 Cabinet
               </span>
             </div>
@@ -295,9 +294,9 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
                     step="1"
                     value={proMonthlyPrice}
                     onChange={(e) => setProMonthlyPrice(Number(e.target.value) || 0)}
-                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-amber-300 bg-white text-base font-black text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-[#e6e2dc] bg-white text-base font-black text-slate-900 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
-                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-800">
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--accent)]">
                     € HT / m
                   </span>
                 </div>
@@ -318,15 +317,15 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
                     step="1"
                     value={proAnnualPrice}
                     onChange={(e) => setProAnnualPrice(Number(e.target.value) || 0)}
-                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-amber-300 bg-white text-base font-black text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-[#e6e2dc] bg-white text-base font-black text-slate-900 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
-                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-800">
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--accent)]">
                     € HT / m
                   </span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-semibold flex items-center justify-between">
+                <div className="p-2.5 rounded-xl bg-[#fff2e9] border border-[#e6e2dc] text-xs text-[var(--accent)] font-semibold flex items-center justify-between">
                   <span>Facturé {proAnnualPrice * 12} € HT / an</span>
-                  <span className="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-bold">
+                  <span className="text-[11px] bg-[#fff2e9] text-[var(--accent)] px-2 py-0.5 rounded-full font-bold">
                     Économie : ~{Math.round(((proMonthlyPrice - proAnnualPrice) / (proMonthlyPrice || 1)) * 100)}%
                   </span>
                 </div>
@@ -344,9 +343,9 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
                     step="50"
                     value={proMinutes}
                     onChange={(e) => setProMinutes(Number(e.target.value) || 0)}
-                    className="w-full pl-3.5 pr-16 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500"
+                    className="w-full pl-3.5 pr-16 py-2 rounded-xl border border-[#e6e2dc] bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-[var(--accent)]"
                   />
-                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-amber-800">
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[var(--accent)]">
                     minutes
                   </span>
                 </div>
@@ -393,7 +392,7 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
                     step="1"
                     value={enterpriseMonthlyPrice}
                     onChange={(e) => setEnterpriseMonthlyPrice(Number(e.target.value) || 0)}
-                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-slate-300 bg-white text-base font-black text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-slate-300 bg-white text-base font-black text-slate-900 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                     € HT / m
@@ -416,7 +415,7 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
                     step="1"
                     value={enterpriseAnnualPrice}
                     onChange={(e) => setEnterpriseAnnualPrice(Number(e.target.value) || 0)}
-                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-slate-300 bg-white text-base font-black text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                    className="w-full pl-3.5 pr-16 py-2.5 rounded-xl border border-slate-300 bg-white text-base font-black text-slate-900 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                     € HT / m
@@ -442,7 +441,7 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
                     step="100"
                     value={enterpriseMinutes}
                     onChange={(e) => setEnterpriseMinutes(Number(e.target.value) || 0)}
-                    className="w-full pl-3.5 pr-16 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500"
+                    className="w-full pl-3.5 pr-16 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-[var(--accent)]"
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
                     minutes
@@ -481,9 +480,9 @@ export default function AdminStripeTab({ initialConfig }: AdminStripeTabProps) {
           type="button"
           onClick={handleSave}
           disabled={isSaving}
-          className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+          className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[var(--accent)] hover:bg-[#ac3d10] text-white font-extrabold text-xs sm:text-sm  transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
         >
-          {isSaving ? 'Enregistrement en cours...' : '💾 Enregistrer les Nouveaux Tarifs ➔'}
+          {isSaving ? 'Enregistrement en cours...' : 'Enregistrer les tarifs'}
         </button>
       </div>
     </div>

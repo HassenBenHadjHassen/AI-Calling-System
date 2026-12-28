@@ -62,7 +62,7 @@ export default function DashboardLogsTab({
       if (search.trim()) params.set('search', search.trim());
 
       const res = await fetch(`/api/admin/logs?${params.toString()}`);
-      if (!res.ok) throw new Error('Erreur lors du chargement des logs');
+      if (!res.ok) throw new Error('Erreur lors du chargement du journal');
 
       const data = await res.json();
       if (data.success) {
@@ -119,7 +119,7 @@ export default function DashboardLogsTab({
         <div>
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <span>📜</span> Journal Système & Traçabilité Webhooks
+              Journal des événements
             </h2>
             <div
               className={`logs-live-indicator flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold ${
@@ -137,7 +137,7 @@ export default function DashboardLogsTab({
             </div>
           </div>
           <p className="text-sm text-slate-500 mt-1">
-            Inspection en temps réel des appels Vapi, webhooks Twilio, workers PM2 et erreurs applicatives.
+            Suivez les appels, les notifications et les erreurs en temps réel.
           </p>
         </div>
 
@@ -151,7 +151,7 @@ export default function DashboardLogsTab({
                 : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
             }`}
           >
-            {autoRefresh ? '⏸️ Suspendre' : '▶️ Reprendre le flux'}
+            {autoRefresh ? 'Suspendre' : 'Reprendre le flux'}
           </button>
 
           {/* Manual Refresh */}
@@ -160,35 +160,35 @@ export default function DashboardLogsTab({
             disabled={loading}
             className="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 transition disabled:opacity-50 shadow-2xs"
           >
-            🔄 Actualiser
+            Actualiser
           </button>
 
           {/* Download Logs */}
           <div className="relative group">
             <button className="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 transition shadow-2xs">
-              📥 Télécharger (.log)
+              Télécharger le journal
             </button>
-            <div className="absolute right-0 top-full mt-1 hidden group-hover:block w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-20 py-1 text-xs">
+            <div className="absolute right-0 top-full mt-1 hidden group-hover:block group-focus-within:block w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-20 py-1 text-xs">
               <a
                 href="/api/admin/logs/download?type=combined"
                 download="combined.log"
                 className="block px-3.5 py-2 text-slate-700 hover:bg-slate-50 hover:text-slate-900"
               >
-                combined.log (Complet)
+                Journal complet
               </a>
               <a
                 href="/api/admin/logs/download?type=webhooks"
                 download="webhooks.log"
                 className="block px-3.5 py-2 text-slate-700 hover:bg-slate-50 hover:text-slate-900"
               >
-                webhooks.log (Vapi/Twilio)
+                Notifications Vapi et Twilio
               </a>
               <a
                 href="/api/admin/logs/download?type=error"
                 download="error.log"
                 className="block px-3.5 py-2 text-rose-700 hover:bg-rose-50"
               >
-                error.log (Erreurs & Avertissements)
+                Erreurs et avertissements
               </a>
             </div>
           </div>
@@ -198,15 +198,15 @@ export default function DashboardLogsTab({
       {/* KPI Cards */}
       <div className="logs-stats grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="logs-stat bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
-          <div className="text-2xs uppercase tracking-wider font-bold text-slate-400">Logs Générés (24h)</div>
+          <div className="text-2xs uppercase tracking-wider font-bold text-slate-500">Événements (24 h)</div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{stats.total24h.toLocaleString()}</div>
-          <div className="text-2xs text-slate-500 mt-0.5">En base & fichiers rotation</div>
+          <div className="text-2xs text-slate-500 mt-0.5">Base de données et fichiers</div>
         </div>
 
         <div className="logs-stat bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
-          <div className="text-2xs uppercase tracking-wider font-bold text-indigo-500">Traces Webhooks (24h)</div>
+          <div className="text-2xs uppercase tracking-wider font-bold text-[var(--accent)]">Notifications reçues (24 h)</div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{stats.webhooks24h.toLocaleString()}</div>
-          <div className="text-2xs text-slate-500 mt-0.5">Vapi Voice & Twilio SMS</div>
+          <div className="text-2xs text-slate-500 mt-0.5">Appels Vapi et SMS Twilio</div>
         </div>
 
         <div className="logs-stat bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
@@ -264,11 +264,11 @@ export default function DashboardLogsTab({
             }}
             className="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="ALL">Tous les niveaux (DEBUG, INFO, WARN, ERROR)</option>
-            <option value="ERROR">🔴 ERROR uniquement</option>
-            <option value="WARN">🟡 WARN uniquement</option>
-            <option value="INFO">🟢 INFO uniquement</option>
-            <option value="DEBUG">🟣 DEBUG uniquement</option>
+            <option value="ALL">Tous les niveaux</option>
+            <option value="ERROR">Erreurs</option>
+            <option value="WARN">Avertissements</option>
+            <option value="INFO">Informations</option>
+            <option value="DEBUG">Débogage</option>
           </select>
 
           {/* Module Filter */}
@@ -281,11 +281,11 @@ export default function DashboardLogsTab({
             className="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="ALL">Tous les modules</option>
-            <option value="WEBHOOK_VAPI">Vapi Webhooks</option>
-            <option value="WEBHOOK_TWILIO">Twilio SMS Webhooks</option>
+            <option value="WEBHOOK_VAPI">Notifications Vapi</option>
+            <option value="WEBHOOK_TWILIO">Notifications SMS Twilio</option>
             <option value="CALENDAR">Calendrier Interne & iCal</option>
             <option value="DEVIS">Portail Devis</option>
-            <option value="WORKER">Worker Notifications</option>
+            <option value="WORKER">Service de notifications</option>
             <option value="AUTH">Authentification</option>
             <option value="SYSTEM">Système Global</option>
           </select>
@@ -315,7 +315,7 @@ export default function DashboardLogsTab({
                 <th className="py-3 px-4 w-32">Horodatage</th>
                 <th className="py-3 px-3 w-24">Niveau</th>
                 <th className="py-3 px-3 w-44">Module</th>
-                <th className="py-3 px-3 w-44">Trace ID</th>
+                <th className="py-3 px-3 w-44">Identifiant</th>
                 <th className="py-3 px-4">Message</th>
                 <th className="py-3 px-3 w-20 text-center">Détails</th>
               </tr>
@@ -324,7 +324,7 @@ export default function DashboardLogsTab({
               {logs.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-400">
-                    {loading ? 'Chargement des événements...' : 'Aucun log ne correspond aux critères sélectionnés.'}
+                    {loading ? 'Chargement des événements...' : 'Aucun événement ne correspond aux critères sélectionnés.'}
                   </td>
                 </tr>
               ) : (
@@ -361,22 +361,22 @@ export default function DashboardLogsTab({
                         <td className="py-3 px-3 whitespace-nowrap">
                           {log.level === 'ERROR' && (
                             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
-                              ERROR
+                              Erreur
                             </span>
                           )}
                           {log.level === 'WARN' && (
                             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                              WARN
+                              Avertissement
                             </span>
                           )}
                           {log.level === 'INFO' && (
                             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                              INFO
+                              Information
                             </span>
                           )}
                           {log.level === 'DEBUG' && (
                             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">
-                              DEBUG
+                              Débogage
                             </span>
                           )}
                         </td>
@@ -386,7 +386,7 @@ export default function DashboardLogsTab({
                           <span className="text-slate-700 font-semibold">{log.module}</span>
                         </td>
 
-                        {/* Correlation ID */}
+                        {/* Identifiant de suivi */}
                         <td className="py-3 px-3 whitespace-nowrap">
                           {log.correlationId ? (
                             <button

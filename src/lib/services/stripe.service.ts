@@ -1,12 +1,15 @@
 import { getStripeClient, isStripeConfigured } from '../stripe/client';
-import { STRIPE_PLANS, getPlan, BillingInterval, PlanConfig } from '../stripe/plans';
-import { StripeConfigService, StripeConfigData } from './stripe-config.service';
+import { STRIPE_PLANS, BillingInterval, PlanConfig } from '../stripe/plans';
+import { StripeConfigService } from './stripe-config.service';
+import { reportSubscription } from './affilae';
+import type Stripe from 'stripe';
 import { env } from '../env';
 import { logger } from '../logger';
 import { db } from '../db';
 import crypto from 'node:crypto';
 
 export interface CreateCheckoutParams {
+  affilaeClickId?: string;
   planId: string;
   interval: BillingInterval;
   customerEmail?: string;
@@ -69,7 +72,7 @@ export class StripeService {
         const configField = priceMapping[envPriceKey];
         const configuredPriceId = (configField ? config[configField]?.trim() : '') || env[envPriceKey]?.trim();
 
-        let lineItem: any;
+        let lineItem: Stripe.Checkout.SessionCreateParams.LineItem;
         if (configuredPriceId) {
           lineItem = {
             price: configuredPriceId,
@@ -113,6 +116,7 @@ export class StripeService {
           cancel_url: cancelUrl,
           subscription_data: {
             metadata: {
+              ...(params.affilaeClickId && { affilaeClickId: params.affilaeClickId }),
               planId: plan.id,
               interval,
               businessName: businessName || 'Non spécifié',
@@ -222,9 +226,9 @@ export class StripeService {
 
     switch (event.type) {
       case 'checkout.session.completed': {
-        const session = event.data.object as any;
-        const customerId = session.customer;
-        const subscriptionId = session.subscription;
+        const session = event.data.object;
+        const customerId = typeof session.customer === 'string' ? session.customer : session.customer?.id;
+        const subscriptionId = typeof session.subscription === 'string' ? session.subscription : session.subscription?.id;
         const customerEmail = session.customer_details?.email || session.customer_email;
         const metadata = session.metadata || {};
 
@@ -262,17 +266,16 @@ export class StripeService {
       }
 
       case 'customer.subscription.updated': {
-        const sub = event.data.object as any;
+        const sub = event.data.object;
         logger.info('[Stripe Webhook] Subscription updated', {
           subscriptionId: sub.id,
           status: sub.status,
-          currentPeriodEnd: sub.current_period_end,
         });
         break;
       }
 
       case 'customer.subscription.deleted': {
-        const sub = event.data.object as any;
+        const sub = event.data.object;
         logger.warn('[Stripe Webhook] Subscription canceled', {
           subscriptionId: sub.id,
           canceledAt: sub.canceled_at,
@@ -281,7 +284,8 @@ export class StripeService {
       }
 
       case 'invoice.payment_succeeded': {
-        const invoice = event.data.object as any;
+        const invoice = event.data.object;
+        await reportSubscription(invoice);
         logger.info('[Stripe Webhook] Invoice payment succeeded', {
           invoiceId: invoice.id,
           amountPaid: invoice.amount_paid,
@@ -291,7 +295,7 @@ export class StripeService {
       }
 
       case 'invoice.payment_failed': {
-        const invoice = event.data.object as any;
+        const invoice = event.data.object;
         logger.error('[Stripe Webhook] Invoice payment failed', {
           invoiceId: invoice.id,
           attemptCount: invoice.attempt_count,

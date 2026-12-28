@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { StripeService } from '@/lib/services/stripe.service';
+import { AffilaeDeliveryError } from '@/lib/services/affilae';
 import { logger } from '@/lib/logger';
 
 export const instant = false;
@@ -26,10 +27,14 @@ export async function POST(req: NextRequest) {
   try {
     const result = await StripeService.handleWebhook(rawBody, signature);
     return NextResponse.json(result, { status: 200 });
-  } catch (err: any) {
-    logger.error('[Stripe Webhook Error]', { message: err?.message || err });
+  } catch (err: unknown) {
+    if (err instanceof AffilaeDeliveryError) {
+      logger.error('[Stripe Webhook] Affilae conversion failed');
+      return NextResponse.json({ error: err.message }, { status: 502 });
+    }
+    logger.error('[Stripe Webhook Error]', { message: err instanceof Error ? err.message : 'Erreur interne' });
     return NextResponse.json(
-      { error: 'Webhook processing failed', details: err?.message },
+      { error: 'Échec du traitement de la notification Stripe' },
       { status: 400 }
     );
   }

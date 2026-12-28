@@ -3,12 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
-interface BillingTabProps {
-  userRole?: string;
-  assignedBusiness?: string;
-}
-
-export default function BillingTab({ userRole, assignedBusiness }: BillingTabProps) {
+export default function BillingTab() {
   const [loadingPortal, setLoadingPortal] = useState(false);
   const [portalMessage, setPortalMessage] = useState<string | null>(null);
 
@@ -38,8 +33,7 @@ export default function BillingTab({ userRole, assignedBusiness }: BillingTabPro
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            <span>💳</span>
-            <span>Abonnement & Facturation Stripe</span>
+            <span>Abonnement et facturation</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             Gérez votre abonnement, vos moyens de paiement et vos factures en toute sécurité.
@@ -61,7 +55,7 @@ export default function BillingTab({ userRole, assignedBusiness }: BillingTabPro
             </>
           ) : (
             <>
-              <span>Portail Client Stripe</span>
+              <span>Portail client Stripe</span>
               <span>➔</span>
             </>
           )}
@@ -80,7 +74,7 @@ export default function BillingTab({ userRole, assignedBusiness }: BillingTabPro
         <div className="lg:col-span-2 bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-sm space-y-6">
           <div className="flex items-center justify-between">
             <span className="text-2xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-              Formule Active
+              Formule active
             </span>
             <span className="text-xs text-slate-400 font-mono">Facturé par Stripe</span>
           </div>
@@ -89,7 +83,7 @@ export default function BillingTab({ userRole, assignedBusiness }: BillingTabPro
             <div>
               <h3 className="text-2xl font-black text-slate-900">Formule Pro / Cabinet</h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Standard Téléphonique Intelligent &bull; 650 min / mois incluses
+                Standard téléphonique &bull; 650 min / mois incluses
               </p>
             </div>
             <div className="sm:text-right">
@@ -126,10 +120,9 @@ export default function BillingTab({ userRole, assignedBusiness }: BillingTabPro
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
               <span className="text-2xs text-slate-400 block font-bold uppercase">Moyen de paiement</span>
               <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                <span>💳</span>
                 <span>Carte bancaire enregistrée</span>
               </span>
-              <span className="text-2xs text-emerald-600 font-semibold block">Actif & vérifié</span>
+              <span className="text-2xs text-emerald-600 font-semibold block">Actif et vérifié</span>
             </div>
           </div>
 
@@ -137,7 +130,7 @@ export default function BillingTab({ userRole, assignedBusiness }: BillingTabPro
           <div className="pt-2 flex flex-wrap gap-3">
             <Link
               href="/pricing"
-              className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition-all"
+              className="px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[#ac3d10] text-white font-bold text-xs shadow-sm transition-all"
             >
               Changer de formule ➔
             </Link>
@@ -154,8 +147,7 @@ export default function BillingTab({ userRole, assignedBusiness }: BillingTabPro
         <div className="space-y-6">
           <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-sm space-y-4">
             <h4 className="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-              <span>🔒</span>
-              <span>Sécurité Bancaire Stripe</span>
+              <span>Paiement sécurisé</span>
             </h4>
             <p className="text-xs text-slate-500 leading-relaxed">
               Vos paiements sont traités par Stripe, leader mondial du paiement en ligne. VoxFlow AI n&apos;a jamais accès à vos numéros de carte bancaire.
@@ -178,7 +170,6 @@ export default function BillingTab({ userRole, assignedBusiness }: BillingTabPro
 
           <div className="bg-slate-50 border border-slate-200/80 rounded-3xl p-6 space-y-3">
             <h4 className="font-extrabold text-slate-900 text-xs flex items-center gap-2">
-              <span>📄</span>
               <span>Téléchargement des factures</span>
             </h4>
             <p className="text-2xs text-slate-500 leading-relaxed">

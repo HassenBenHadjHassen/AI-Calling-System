@@ -260,8 +260,8 @@ export default function DashboardRoutingTab({
         setShowAddModal(false);
         showSuccess(
           formAction === 'DIRECT'
-            ? 'Numéro ajouté à la liste prioritaire (Whitelist).'
-            : 'Numéro ajouté à la liste des numéros bloqués (Blacklist).'
+            ? 'Numéro ajouté à la liste prioritaire.'
+            : 'Numéro ajouté à la liste des numéros bloqués.'
         );
       }
     } catch (err: unknown) {
@@ -337,9 +337,8 @@ export default function DashboardRoutingTab({
       <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xl">🔀</span>
             <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-              Routage & Filtrage d’Appels Vapi
+              Transfert et filtrage des appels
             </h1>
           </div>
           <p className="text-xs text-slate-500 mt-1">
@@ -349,12 +348,12 @@ export default function DashboardRoutingTab({
 
         {/* Business Selector (if multiple available) */}
         {availableBusinesses.length > 1 && (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:shrink-0">
             <label className="text-xs font-semibold text-slate-600">Établissement :</label>
             <select
               value={selectedBusinessId}
               onChange={(e) => handleBusinessChange(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-2xs"
+              className="max-w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-2xs"
             >
               {availableBusinesses.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -369,7 +368,7 @@ export default function DashboardRoutingTab({
       {/* Notifications / Alerts */}
       {errorMessage && (
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800 flex items-center justify-between shadow-2xs animate-fade-in">
-          <span>⚠️ {errorMessage}</span>
+          <span>{errorMessage}</span>
           <button
             onClick={() => setErrorMessage(null)}
             className="text-rose-500 hover:text-rose-800 font-bold ml-3"
@@ -406,7 +405,7 @@ export default function DashboardRoutingTab({
                 </h2>
                 <p className="text-xs text-slate-500">
                   {routingEnabled
-                    ? 'Les règles Whitelist et Blacklist sont appliquées avant le démarrage de l’assistante vocale.'
+                    ? 'Les règles de priorité et de blocage sont appliquées avant le démarrage de l’assistante vocale.'
                     : 'Le filtrage est inactif : tous les appelants sont pris en charge directement par l’assistante IA.'}
                 </p>
               </div>
@@ -460,17 +459,17 @@ export default function DashboardRoutingTab({
                 <label htmlFor="priority-transfer-number" className="text-xs font-bold text-slate-800">
                   Numéro de transfert par défaut — {selectedBusiness?.name || 'cet établissement'}
                 </label>
-                <span className="text-2xs text-slate-400 font-medium">Format Française (+33...)</span>
+                <span className="text-2xs text-slate-400 font-medium">Format français (+33…)</span>
               </div>
 
-              <div className="flex gap-2.5">
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <input
                   id="priority-transfer-number"
                   type="tel"
                   value={priorityNumber}
                   onChange={(e) => setPriorityNumber(e.target.value)}
                   placeholder="Ex: +33612857915 ou 0612857915"
-                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-2xs"
+                  className="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-2xs"
                 />
                 <button
                   type="submit"
@@ -493,7 +492,7 @@ export default function DashboardRoutingTab({
           {/* Important Forwarding Loop Warning */}
           <div className="p-5 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-amber-900 space-y-2 shadow-xs">
             <div className="flex items-center gap-2 font-bold text-xs text-amber-800">
-              <span>⚠️</span>
+              <span aria-hidden="true">!</span>
               <span className="uppercase tracking-wider">Attention aux boucles de transfert</span>
             </div>
             <p className="text-xs leading-relaxed text-amber-900/90">
@@ -510,7 +509,7 @@ export default function DashboardRoutingTab({
             <div className="space-y-3 text-xs">
               <div className="flex items-start gap-2.5">
                 <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-2xs mt-0.5 shrink-0">
-                  WHITELIST
+                  Priorité
                 </span>
                 <p className="text-slate-600">
                   <strong className="text-slate-800">Transfert direct :</strong> Les numéros autorisés ignorent l’IA et sonnent directement sur la ligne prioritaire.
@@ -519,7 +518,7 @@ export default function DashboardRoutingTab({
 
               <div className="flex items-start gap-2.5">
                 <span className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-bold text-2xs mt-0.5 shrink-0">
-                  BLACKLIST
+                  Blocage
                 </span>
                 <p className="text-slate-600">
                   <strong className="text-slate-800">Rejet immédiat :</strong> Les numéros indésirables ou démarcheurs sont rejetés sans faire sonner l’IA.
@@ -528,7 +527,7 @@ export default function DashboardRoutingTab({
 
               <div className="flex items-start gap-2.5">
                 <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-2xs mt-0.5 shrink-0">
-                  AUTRES
+                  Autres
                 </span>
                 <p className="text-slate-600">
                   <strong className="text-slate-800">Prise en charge IA :</strong> Tous les autres appelants conversent avec l’assistante vocale.
@@ -552,14 +551,14 @@ export default function DashboardRoutingTab({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => openCreateModal('DIRECT')}
               className="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors"
             >
               <span>+</span>
-              <span>Ajouter Whitelist</span>
+              <span>Ajouter un numéro prioritaire</span>
             </button>
             <button
               type="button"
@@ -567,14 +566,14 @@ export default function DashboardRoutingTab({
               className="cursor-pointer px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors"
             >
               <span>+</span>
-              <span>Ajouter Blacklist</span>
+              <span>Bloquer un numéro</span>
             </button>
           </div>
         </div>
 
         {/* Filter Tabs & Search Bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setActiveTab('ALL')}
@@ -594,7 +593,7 @@ export default function DashboardRoutingTab({
                 }`}
             >
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span>Whitelist ({whitelistCount})</span>
+              <span>Prioritaires ({whitelistCount})</span>
             </button>
             <button
               type="button"
@@ -605,7 +604,7 @@ export default function DashboardRoutingTab({
                 }`}
             >
               <span className="w-2 h-2 rounded-full bg-rose-500" />
-              <span>Blacklist ({blacklistCount})</span>
+              <span>Bloqués ({blacklistCount})</span>
             </button>
           </div>
 
@@ -631,7 +630,7 @@ export default function DashboardRoutingTab({
             <p className="text-xs text-slate-400">
               {searchQuery
                 ? 'Aucun résultat ne correspond à votre recherche.'
-                : 'Ajoutez des numéros en Whitelist ou Blacklist pour filtrer les appels de cet établissement.'}
+                : 'Ajoutez des numéros prioritaires ou bloqués pour filtrer les appels de cet établissement.'}
             </p>
           </div>
         ) : (
@@ -756,8 +755,8 @@ export default function DashboardRoutingTab({
                   onChange={(e) => setFormAction(e.target.value as RoutingAction)}
                   className="w-full text-xs p-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="DIRECT">🟢 Whitelist — Transfert Prioritaire Direct</option>
-                  <option value="BLOCK">🔴 Blacklist — Bloquer & Rejeter l’Appel</option>
+                  <option value="DIRECT">Transfert prioritaire</option>
+                  <option value="BLOCK">Bloquer l’appel</option>
                 </select>
               </div>
 
