@@ -230,10 +230,11 @@ export default function useVoiceCall(initialSector = 0) {
         body: JSON.stringify({ sector: sector.id, sdp: peer.localDescription?.sdp }),
         signal: current.controller.signal,
       });
-      const result = await response.json();
+      // An unavailable upstream can return an HTML gateway error instead of JSON.
+      const result = await response.json().catch(() => null);
       if (callRef.current !== current) return;
-      if (!response.ok) throw new Error(result.message || 'La démonstration vocale est temporairement indisponible.');
-      if (typeof result.transport?.sdp !== 'string') throw new Error('La connexion vocale n’a pas pu être établie.');
+      if (!response.ok) throw new Error(result?.message || 'La démonstration vocale est temporairement indisponible.');
+      if (typeof result?.transport?.sdp !== 'string') throw new Error('La connexion vocale n’a pas pu être établie.');
       await peer.setRemoteDescription({ type: 'answer', sdp: result.transport.sdp });
     } catch (error) {
       fail(error instanceof Error ? error.message : 'Impossible de connecter la démonstration. Veuillez réessayer.');

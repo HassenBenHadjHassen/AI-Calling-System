@@ -15,6 +15,7 @@
     "seed:examples": "tsx src/scripts/seed-examples.ts",
     "postinstall": "prisma generate",
     "worker": "tsx src/jobs/worker.ts",
+    "demo:server": "tsx src/jobs/demo-server.ts",
     "pm2:start": "pm2 start ecosystem.config.cjs --env production",
     "pm2:deploy-web": "pm2 stop ai-calling-web && NODE_ENV=production RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=1024 npm run build && test -s .next/BUILD_ID && pm2 startOrRestart ecosystem.config.cjs --only ai-calling-web --env production",
     "pm2:reload": "pm2 reload ecosystem.config.cjs --env production",

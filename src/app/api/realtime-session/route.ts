@@ -22,7 +22,7 @@ function failure(error: string, message: string, status: number) {
 
 export async function POST(req: NextRequest) {
   const origin = req.headers.get('origin');
-  if (!origin || (origin !== req.nextUrl.origin && origin !== new URL(env.APP_URL).origin)) {
+  if (!origin || (origin !== req.nextUrl.origin && origin !== process.env.VOICE_DEMO_ORIGIN && origin !== new URL(env.APP_URL).origin)) {
     return failure('INVALID_ORIGIN', 'Cette démonstration doit être lancée depuis notre site.', 403);
   }
 
