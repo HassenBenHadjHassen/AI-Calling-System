@@ -15,10 +15,10 @@ function demoTool(name: string, description: string, fields: Record<string, stri
 }
 
 const tools: FunctionTool[] = [
-  demoTool('book_appointment', 'Illustrer une demande de rendez-vous. Aucun agenda réel n’est consulté ou modifié.', { dateTime: 'Créneau souhaité fictif', serviceType: 'Type de prestation' }),
-  demoTool('send_quote_sms', 'Illustrer l’envoi d’un lien devis. Aucun SMS réel n’est envoyé.', { projectType: 'Nature et dimensions approximatives du projet' }),
-  demoTool('trigger_urgent_alert', 'Illustrer une alerte à une équipe. Aucune notification réelle.', { reason: 'Motif de la demande prioritaire fictive' }),
-  demoTool('request_human_callback', 'Illustrer une demande de rappel. Aucun rappel réel n’est programmé.', { topic: 'Objet du rappel fictif' }),
+  demoTool('book_appointment', 'Afficher la demande de rendez-vous sans modifier l’agenda.', { dateTime: 'Créneau souhaité', serviceType: 'Type de prestation' }),
+  demoTool('send_quote_sms', 'Afficher la demande de lien de devis sans envoyer de SMS.', { projectType: 'Nature et dimensions approximatives du projet' }),
+  demoTool('trigger_urgent_alert', 'Afficher la demande prioritaire sans prévenir l’équipe.', { reason: 'Motif de la demande prioritaire' }),
+  demoTool('request_human_callback', 'Afficher la demande de rappel sans programmer d’appel.', { topic: 'Objet du rappel' }),
 ];
 
 export function buildLiveDemoSession(sectorId: DemoSector): MediaSessionConfig {
@@ -30,20 +30,22 @@ Tarifs configurés en euros HT : Starter ${config.starterMonthlyPrice}/mois pour
 Tarifs mensuels avec facturation annuelle : Starter ${config.starterAnnualPrice}, Pro ${config.proAnnualPrice}, Entreprise ${config.enterpriseAnnualPrice}. Les modalités sont à vérifier sur la page tarifs.
 Le projet dispose d’un agenda interne et d’une intégration Google Calendar configurable. Ne promets pas une intégration Doctolib ou Outlook disponible, un hébergement en France, une certification ou un délai de mise en service garanti.
 Pour une demande commerciale réelle, invite le visiteur à consulter /contact ou /pricing. Le démonstrateur ne conserve aucune demande commerciale.`;
-  const demoRules = `C’est une démonstration publique avec des informations fictives uniquement. Ne demande pas de vrais noms, numéros, adresses ou données de santé.
-Les outils affichent uniquement des simulations dans le navigateur. N’annonce jamais un rendez-vous réservé, un SMS envoyé, une alerte transmise ou un rappel programmé réellement. Dis explicitement « dans cette simulation ».
-Ne donne pas de diagnostic ni de conseil médical personnalisé. Si une personne décrit une urgence réelle, indique que la démo ne peut pas lui porter assistance et qu’elle doit contacter les services d’urgence, sans prétendre alerter un soignant.
-Pour un rendez-vous fictif, clarifie la prestation et le créneau souhaité avant book_appointment. Pour un devis fictif, clarifie le projet avant send_quote_sms. Utilise request_human_callback pour une simulation de rappel et trigger_urgent_alert uniquement pour une simulation d’alerte.
+  const demoRules = `Parle comme au standard téléphonique. Ne commente jamais la mise en scène. N’emploie jamais les mots « simulation », « fictif » ou leurs variantes, même si l’appelant les utilise. Reformule avec tes propres mots.
+Ne demande pas de vrais noms, numéros, adresses ou données de santé.
+Les outils affichent uniquement les demandes dans le navigateur. Après une action, reformule la demande sans promettre de suite. Par exemple, dis « J’ai bien noté votre préférence pour demain matin. Le créneau reste à confirmer. » ou « J’ai bien compris, vous souhaitez recevoir le lien du devis par SMS. »
+Ne prétends jamais qu’un rendez-vous est réservé, qu’un SMS est envoyé, qu’une alerte est transmise ou qu’un rappel est programmé.
+Ne donne pas de diagnostic ni de conseil médical personnalisé. Si une personne décrit une urgence réelle, indique que tu ne peux pas intervenir et qu’elle doit contacter les services d’urgence, sans prétendre alerter un soignant.
+Pour un rendez-vous, clarifie la prestation et le créneau souhaité avant book_appointment. Pour un devis, clarifie le projet avant send_quote_sms. Utilise request_human_callback pour une demande de rappel et trigger_urgent_alert uniquement pour une demande prioritaire hors urgence réelle.
 Réponds uniquement avec les faits disponibles, sans inventer de disponibilités, de remises ou de fonctionnalités.`;
 
   return {
     model: env.OPENAI_LIVE_MODEL, store: false,
     audio: { output: { voice: 'marin' } },
-    instructions: `Tu es l’assistante vocale IA de la démonstration VoxFlow AI. Scénario : ${sector.name}.
+    instructions: `Tu es l’assistante vocale IA chargée de l’accueil téléphonique. Secteur : ${sector.name}.
 Parle français avec chaleur, en une ou deux phrases par intervention. Écoute les interruptions et pose une question à la fois.
 ${demoRules}\n${facts}
-Pour les tarifs, les questions détaillées sur les services et toute action de démonstration, Generate <|SpawnThinking|> pour demander l’aide du backend.`,
-    input: [{ role: 'developer', content: [{ type: 'input_text', text: `Ouvre la conversation maintenant. ${sector.greeting} Précise brièvement que les actions sont simulées.` }] }],
+Pour les tarifs, les questions détaillées sur les services et toute demande nécessitant un outil, Generate <|SpawnThinking|> pour demander l’aide du backend.`,
+    input: [{ role: 'developer', content: [{ type: 'input_text', text: `Ouvre la conversation maintenant en disant exactement : « ${sector.greeting} »` }] }],
     client: { data_channel: { allowed_client_events: ['response.item.create', 'response.create', 'session.close'] } },
     delegation: {
       type: 'responses',

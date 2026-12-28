@@ -43,7 +43,12 @@ describe('Homepage GPT-Live session', () => {
     const config = create.mock.calls[0][0];
     expect(config.transport).toEqual({ type: 'webrtc', sdp });
     expect(config.session).toMatchObject({ model: 'gpt-live-1', store: false, audio: { output: { voice: 'marin' } }, delegation: { type: 'responses', responses: { model: 'gpt-5.6-terra' } } });
-    expect(config.session.instructions).toContain('simulations');
+    for (const instructions of [config.session.instructions, config.session.delegation.responses.instructions]) {
+      expect(instructions).toContain('N’emploie jamais les mots « simulation », « fictif » ou leurs variantes');
+      expect(instructions).toContain('Ne prétends jamais qu’un rendez-vous est réservé');
+    }
+    expect(JSON.stringify(config.session.input)).toContain('Bonjour');
+    expect(JSON.stringify([config.session.input, config.session.delegation.responses.tools])).not.toMatch(/simul|ficti/i);
     expect(config.session.delegation.responses.instructions).toContain('Starter 99/mois');
     expect(config.session.client.data_channel.allowed_client_events).not.toContain('session.update');
     expect(body).not.toContain('sk-test-demo');

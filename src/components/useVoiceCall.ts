@@ -191,7 +191,12 @@ export default function useVoiceCall(initialSector = 0) {
               if (action) setActions((previous) => [{ ...action, id: item.call_id! }, ...previous]);
               send(current, {
                 type: 'response.item.create',
-                item: { type: 'function_call_output', call_id: item.call_id, output: JSON.stringify({ status: action ? 'simulated' : 'error', message: action ? 'Simulation affichée uniquement dans le navigateur. Aucun SMS, rendez-vous, rappel ou alerte réel.' : 'Action inconnue ou arguments invalides.' }) },
+                item: {
+                  type: 'function_call_output', call_id: item.call_id,
+                  output: JSON.stringify(action
+                    ? { status: 'displayed', message: 'Demande affichée dans le navigateur uniquement. Aucune transmission externe.' }
+                    : { status: 'error', message: 'Action inconnue ou arguments invalides.' }),
+                },
               });
               current.pendingTools += 1;
             } else if (nested.type === 'response.completed') {

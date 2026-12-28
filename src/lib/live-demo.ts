@@ -4,20 +4,20 @@ export const DEMO_SECTORS = [
   {
     id: 'voxflow', name: 'Découvrir VoxFlow AI', business: 'Standard VoxFlow AI', icon: '⚡',
     description: 'Accueil téléphonique et présentation de nos services',
-    greeting: 'Présente-toi comme la démonstration IA de VoxFlow et demande quel service le visiteur souhaite découvrir.',
-    prompts: ['Comment fonctionne votre accueil téléphonique pour mon entreprise ?', 'Quels sont vos tarifs et comment démarrer ?', 'Je souhaite simuler une demande de rappel.'],
+    greeting: 'Bonjour, vous êtes bien chez VoxFlow. Comment puis-je vous aider ?',
+    prompts: ['Comment fonctionne votre accueil téléphonique pour mon entreprise ?', 'Quels sont vos tarifs et comment démarrer ?', 'J’aimerais être rappelé au sujet de vos services.'],
   },
   {
     id: 'sante', name: 'Santé & soins à domicile', business: 'Cabinet de soins — démo', icon: '🏥',
     description: 'Accueil des patients et demandes de rendez-vous',
-    greeting: 'Présente-toi comme l’assistante IA d’un cabinet de soins fictif et propose de simuler une demande de rendez-vous.',
-    prompts: ['Je voudrais organiser des soins à domicile demain matin.', 'J’ai une ordonnance pour des pansements, comment prendre rendez-vous ?', 'Simulons une demande de rappel par le cabinet.'],
+    greeting: 'Bonjour, ici le cabinet de soins. Que puis-je faire pour vous ?',
+    prompts: ['Je voudrais organiser des soins à domicile demain matin.', 'J’ai une ordonnance pour des pansements, comment prendre rendez-vous ?', 'Le cabinet pourrait-il me rappeler ?'],
   },
   {
     id: 'btp', name: 'Bâtiment & artisans', business: 'Entreprise de rénovation — démo', icon: '🏗️',
     description: 'Qualification des travaux et demandes de devis',
-    greeting: 'Présente-toi comme l’assistante IA d’une entreprise de rénovation fictive et demande quel projet le visiteur souhaite simuler.',
-    prompts: ['Je souhaite un devis pour rénover une salle de bain de 15 m².', 'Comment transmettre les photos de mon chantier ?', 'Je voudrais simuler un rendez-vous avec un artisan.'],
+    greeting: 'Bonjour, ici l’entreprise de rénovation. Quel est votre projet ?',
+    prompts: ['Je souhaite un devis pour rénover une salle de bain de 15 m².', 'Comment transmettre les photos de mon chantier ?', 'Je voudrais prendre rendez-vous avec un artisan.'],
   },
 ] as const;
 
