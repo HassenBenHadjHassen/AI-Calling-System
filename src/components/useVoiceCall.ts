@@ -161,13 +161,21 @@ export default function useVoiceCall(initialSector = 0) {
         try { event = JSON.parse(data) as ServerEvent; } catch { return; }
         if (!event || typeof event !== 'object') return;
         switch (event.type) {
-          case 'session.started':
+          case 'session.started': {
+            // Only report the active voice settings, never the session ID or conversation.
+            const session = event.session as typeof event.session & { speech_eagerness?: string };
+            console.info('[VoxFlow] Active settings', {
+              model: session.model,
+              voice: session.audio?.output?.voice,
+              speech_eagerness: session.speech_eagerness ?? 'unreported',
+            });
             clearTimeout(connectionTimeout);
             current.ready = true;
             setCallState('connected');
             current.timers.add(setTimeout(() => hangUp('Les 3 minutes de démonstration sont terminées. Merci de votre essai !'), DEMO_DURATION_SECONDS * 1000));
             if (current.prompt) { sendText(current, current.prompt); current.prompt = undefined; }
             break;
+          }
           case 'session.input_transcript.delta':
           case 'session.output_transcript.delta': {
             const speaker = event.type === 'session.input_transcript.delta' ? 'user' : 'ai';

@@ -55,6 +55,10 @@ describe('Homepage GPT-Live session', () => {
     for (const instructions of [config.session.instructions, config.session.delegation.responses.instructions]) {
       expect(instructions).toContain('N’emploie jamais les mots « simulation », « fictif » ou leurs variantes');
       expect(instructions).toContain('Ne prétends jamais qu’un rendez-vous est réservé');
+      expect(instructions).toContain('Ne redemande ni le jour ni l’heure');
+    }
+    if (sector === 'sante') {
+      expect(config.session.instructions).toContain('serviceType « pansement » et dateTime « demain matin »');
     }
     expect(JSON.stringify(config.session.input)).toContain('Bonjour');
     expect(JSON.stringify([config.session.input, config.session.delegation.responses.tools])).not.toMatch(/simul|ficti/i);
