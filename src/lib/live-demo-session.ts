@@ -64,7 +64,7 @@ Réponds uniquement avec les faits disponibles, sans inventer de disponibilités
 
   return {
     model: env.OPENAI_LIVE_MODEL, store: false,
-    audio: { output: { voice: 'marin' } },
+    audio: { output: { voice: env.OPENAI_LIVE_VOICE } },
     instructions: conversation,
     input: [{ role: 'developer', content: [{ type: 'input_text', text: `Ouvre la conversation maintenant en disant exactement : « ${sector.greeting} »` }] }],
     client: { data_channel: { allowed_client_events: ['response.item.create', 'response.create', 'session.close'] } },

@@ -9,11 +9,14 @@ Use Node.js 22.6 or newer. Install the existing dependencies with `npm install`,
 ```dotenv
 OPENAI_API_KEY=<your OpenAI project API key>
 OPENAI_LIVE_MODEL=gpt-live-1
+OPENAI_LIVE_VOICE=brise
 OPENAI_LIVE_BACKEND_MODEL=gpt-5.6-terra
 APP_URL=http://localhost:3000
 ```
 
 The two model variables have these defaults. The OpenAI project needs access to both models and sufficient API credits. Voice duration and delegated reasoning are billed separately. Do not prefix credentials with `NEXT_PUBLIC_`.
+
+The demo defaults to the French voice `brise`. To compare it with `sillage` or the previous voice `marin`, set `OPENAI_LIVE_VOICE` in the server's environment, restart `ai-calling-demo` and start a new call.
 
 Start the server:
 
