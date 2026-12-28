@@ -16,6 +16,7 @@
     "postinstall": "prisma generate",
     "worker": "tsx src/jobs/worker.ts",
     "pm2:start": "pm2 start ecosystem.config.cjs --env production",
+    "pm2:deploy-web": "pm2 stop ai-calling-web && NODE_ENV=production npm run build && test -s .next/BUILD_ID && pm2 restart ecosystem.config.cjs --only ai-calling-web --env production",
     "pm2:reload": "pm2 reload ecosystem.config.cjs --env production",
     "pm2:restart": "pm2 restart ecosystem.config.cjs --env production",
     "pm2:stop": "pm2 stop ecosystem.config.cjs",
