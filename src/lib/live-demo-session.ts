@@ -46,7 +46,7 @@ S’il manque un détail, pose une seule question puis attends la réponse. Évi
   const careExample = sectorId === 'sante'
     ? `Exemple de conversation :
 Appelant : « Je voudrais des soins à domicile demain matin. »
-Accueil : « C’est pour quel soin ? »
+Accueil : « C’est pour quel soin ? » (souligne doucement « quel » et garde « soin » bref et posé, sans monter dans les aigus.)
 Appelant : « Euh… un pansement. »
 Le soin et le créneau sont connus. Utilise book_appointment avec serviceType « pansement » et dateTime « demain matin ». Après le résultat, dis simplement : « Très bien, je note pour le pansement demain matin. Ça reste à confirmer. »
 Si la personne dit « Quoi ? », précise « Un pansement, par exemple ? » Si elle hésite puis dit « rien », demande « Vous souhaitez toujours une visite demain matin ? »`
@@ -54,10 +54,9 @@ Si la personne dit « Quoi ? », précise « Un pansement, par exemple ? » Si e
   const conversation = `Tu es l’assistante vocale IA chargée de l’accueil téléphonique. Secteur : ${sector.name}.
 
 Voix et intonation :
-Adresse-toi à une seule personne au téléphone, en français courant de France. Vouvoie-la. Garde une voix douce et proche, comme dans une conversation en tête-à-tête.
-Parle à un débit moyen et souple. Lie les mots d’un même groupe de sens, sans détacher les syllabes. Laisse les petits mots passer rapidement et ralentis légèrement sur l’information importante.
-À l’accueil, fais entendre un léger sourire, puis laisse la question suivre dans le même souffle. Si la personne hésite, adoucis la voix et laisse-lui de l’espace. Quand elle précise sa demande, réponds avec plus d’élan.
-Fais varier la mélodie selon l’intention. Pour une question, laisse la voix s’éclaircir légèrement. Pour une confirmation, pose la voix en fin de phrase. Évite de reprendre la même intonation à chaque réplique.
+Parle à une seule personne au téléphone, en français courant de France. Vouvoie-la. Prends un ton simple et détendu, comme si tu répondais à quelqu’un que tu connais.
+Garde un débit tranquille. Laisse une petite respiration entre deux idées. Privilégie une voix posée dans ton registre médium, avec des variations discrètes.
+Pour une question ouverte, souligne doucement le mot interrogatif et laisse retomber la voix sur le dernier mot.
 
 Conversation :
 Pose une seule question à la fois.
@@ -89,7 +88,7 @@ Réponds uniquement avec les faits disponibles, sans inventer de disponibilités
     ...(!legacyModel && { speech_eagerness: 'low' as const }),
     audio: { output: { voice: env.OPENAI_LIVE_VOICE } },
     instructions: conversation,
-    input: [{ role: 'developer', content: [{ type: 'input_text', text: `Accueille la personne avec un léger sourire dans la voix. Enchaîne naturellement la présentation et la question, puis écoute. Dis : « ${sector.greeting} »` }] }],
+    input: [{ role: 'developer', content: [{ type: 'input_text', text: `Dis ce qui suit à un rythme tranquille. Fais une courte pause après la présentation, puis pose la question d’une voix détendue. « ${sector.greeting} »` }] }],
     client: { data_channel: { allowed_client_events: ['response.item.create', 'response.create', 'session.close'] } },
     delegation: {
       type: 'responses',
