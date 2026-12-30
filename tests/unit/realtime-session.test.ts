@@ -48,15 +48,14 @@ describe('Homepage GPT-Live session', () => {
     for (const prompt of [session.instructions, backend.instructions]) {
       expect(prompt).toContain('Julien');
       expect(prompt).toContain('Appelez immédiatement le 112');
-      expect(prompt).toContain('confirme uniquement ce que tu as compris');
       expect(prompt).toContain('Ne promets ni passage, ni rappel');
       expect(prompt).toContain('Ne la renvoie pas vers l’entreprise');
-      expect(prompt).toContain('Ne répète pas les coordonnées');
+      expect(prompt).toContain('Ne mets jamais de coordonnées dans les outils');
       expect(prompt).toContain('La ville ou le code postal suffit');
       expect(prompt).toContain('Ne répète pas la même limite');
       expect(prompt).toContain('Si tu as déjà le numéro');
       expect(prompt).toContain('Au numéro 20, dans quelle rue ?');
-      expect(prompt).toContain('Réserve « Merci, j’ai tout noté » aux demandes complètes');
+      expect(prompt).toContain('Ne présente jamais une demande incomplète comme complète');
       expect(prompt).toContain('le rendez-vous n’est pas encore confirmé');
       expect(prompt).not.toContain('Je ne peux pas encore vous confirmer vendredi');
       expect(prompt).not.toMatch(/Rien n’est envoyé|Aucun rendez-vous, déplacement|aucun plombier n’a été prévenu/i);
@@ -65,6 +64,8 @@ describe('Homepage GPT-Live session', () => {
     expect(backend.tools.map(({ name }: { name: string }) => name)).toEqual([
       'note_quote', 'note_visit', 'note_callback', 'withdraw_request', 'check_contact',
     ]);
+    expect(backend.tools.find(({ name }: { name: string }) => name === 'check_contact').parameters.properties)
+      .toEqual({ part: { type: 'string', enum: ['address', 'callback'] } });
     for (const tool of backend.tools) {
       expect(tool.strict).toBe(true);
       for (const field of ['name', 'address', 'phone']) {
@@ -73,6 +74,41 @@ describe('Homepage GPT-Live session', () => {
       expect(tool.parameters.additionalProperties).toBe(false);
       expect(tool.parameters.required).toEqual(Object.keys(tool.parameters.properties));
     }
+  });
+
+  it.each(['gpt-live-1.2', 'gpt-live-1'])('requires a separate phone read-back before moving on with %s', async model => {
+    const original = settings.OPENAI_LIVE_MODEL;
+    try {
+      settings.OPENAI_LIVE_MODEL = model;
+      expect((await post(request({ sector: 'plombier', sdp }))).status).toBe(201);
+      const { session } = create.mock.calls[0][0];
+      const backend = session.delegation.responses.instructions;
+      for (const prompt of [session.instructions, backend]) {
+        expect(prompt).toContain('Je vous relis votre numéro');
+        expect(prompt).toContain('C’est bien ça ?');
+        expect(prompt).toContain('cinq groupes de deux chiffres');
+        expect(prompt).toContain('attends la réponse avant de demander le nom ou de conclure');
+        expect(prompt).toContain('Toute correction du numéro annule la confirmation précédente');
+        expect(prompt).toContain('Relis le numéro corrigé en entier');
+        expect(prompt).toContain('Ce oui ne confirme jamais un rendez-vous');
+        expect(prompt).not.toContain('Ne répète pas les coordonnées');
+      }
+      expect(backend).toContain('Si valid_number');
+      expect(backend).toContain('sans reproduire les chiffres');
+    } finally {
+      settings.OPENAI_LIVE_MODEL = original;
+    }
+  });
+
+  it('leaves spoken replies to Julien and avoids a second acknowledgement after delegation', async () => {
+    await post(request({ sector: 'plombier', sdp }));
+    const { session } = create.mock.calls[0][0];
+    expect(session.instructions).toContain('Une seule réponse par tour');
+    expect(session.instructions).toContain('Attends le résultat en silence');
+    expect(session.instructions).toContain('remercie une seule fois');
+    expect(session.instructions).toContain('Si elle coupe la relecture du numéro');
+    expect(session.instructions).not.toMatch(/j’ai tout noté|il faudra vérifier|je regarde ça/i);
+    expect(session.delegation.responses.instructions).toContain('sans rédiger de réplique');
   });
 
   it('accepts a built-in plumber voice and rejects browser voice overrides', async () => {

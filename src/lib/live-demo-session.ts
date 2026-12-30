@@ -5,12 +5,14 @@ import { StripeConfigService } from './services/stripe-config.service';
 import { plumberPrompts } from './plumber-prompt';
 import { plumberTools } from './plumber-requests';
 
-function demoTool(name: string, description: string, fields: Record<string, string>): FunctionTool {
+function demoTool(name: string, description: string, fields: Record<string, string | string[]>): FunctionTool {
   return {
     type: 'function', name, description, strict: true,
     parameters: {
       type: 'object', additionalProperties: false,
-      properties: Object.fromEntries(Object.entries(fields).map(([key, detail]) => [key, { type: 'string', description: detail }])),
+      properties: Object.fromEntries(Object.entries(fields).map(([key, detail]) => [
+        key, Array.isArray(detail) ? { type: 'string', enum: detail } : { type: 'string', description: detail },
+      ])),
       required: Object.keys(fields),
     },
   };
@@ -25,8 +27,8 @@ const tools: FunctionTool[] = [
 
 const plumbingTools = Object.entries(plumberTools).map(([name, { label, fields }]) =>
   demoTool(name, label, fields));
-plumbingTools.push(demoTool('check_contact', 'Vérifier la dernière réponse sans transmettre de coordonnées', {
-  part: 'address pour une adresse, callback pour un numéro de rappel',
+plumbingTools.push(demoTool('check_contact', 'Vérifier la forme de l’adresse (address) ou du numéro de rappel (callback). Un numéro valide doit encore être relu à l’appelant.', {
+  part: ['address', 'callback'],
 }));
 
 // The Live API accepts this startup field before the installed SDK types include it.

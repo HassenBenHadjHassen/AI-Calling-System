@@ -21,6 +21,24 @@ describe('GPT-Live demo events', () => {
     expect(result?.output).toEqual({ status: 'valid_number' });
   });
 
+  it('keeps phone checks private and independent of a visit and an additional callback', () => {
+    const plumber = createDemoToolHandler('plombier');
+    plumber('note_visit', JSON.stringify({
+      reference: '', problem: 'fuite sous l’évier', preferredTime: 'vendredi en fin de journée',
+    }), '1');
+    const check = (id: string, input: string) => plumber('check_contact', '{"part":"callback"}', id, input)!;
+    expect(check('2', '01 99 00 04').output).toEqual({ status: 'invalid_number', digitCount: 8 });
+    expect(check('3', '01 99 00 04 01').output).toEqual({ status: 'valid_number' });
+    const callback = plumber('note_callback', JSON.stringify({ reference: '', reason: 'ma facture' }), '4')!;
+    expect(check('5', 'Non, ça finit par zéro deux.').output).toEqual({ status: 'check_spoken_digits' });
+    const corrected = check('6', '01 99 00 04 02');
+    expect(corrected.output).toEqual({ status: 'valid_number' });
+    expect(corrected.actions).toEqual(callback.actions);
+    expect(corrected.actions.map(action => action.detail)).toEqual([
+      'fuite sous l’évier · vendredi en fin de journée', 'ma facture',
+    ]);
+  });
+
   it('isolates plumbing tools from the other scenarios and rejects malformed payloads', () => {
     const plumber = createDemoToolHandler('plombier');
     const regular = createDemoToolHandler('btp');
