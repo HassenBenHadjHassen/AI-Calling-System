@@ -2,6 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { appendTranscript, createDemoToolHandler, getDemoAction, type DemoMessage } from '@/lib/live-demo';
 
 describe('GPT-Live demo events', () => {
+  it('checks incomplete contact details without adding them to the request cards', () => {
+    const plumber = createDemoToolHandler('plombier');
+    const visit = plumber('note_visit', JSON.stringify({
+      reference: '', problem: 'fuite', preferredTime: 'vendredi',
+    }), '1')!;
+    const address = plumber('check_contact', '{"part":"address"}', '2', 'Vingt.')!;
+    expect(address.output).toEqual({ status: 'missing_street' });
+    const short = plumber('check_contact', '{"part":"callback"}', '3', '25 44 88 90')!;
+    expect(short.output).toEqual({ status: 'invalid_number', digitCount: 8 });
+    expect(short.actions).toEqual(visit.actions);
+    expect(plumber('check_contact', '{"part":"callback","phone":"123"}', '4')).toBeNull();
+    expect(createDemoToolHandler('btp')('check_contact', '{"part":"callback"}', '5')).toBeNull();
+  });
+
+  it.each(['01 23 45 67 89', '+33 1 23 45 67 89', '0033 1 23 45 67 89'])('accepts a complete French number (%s)', number => {
+    const result = createDemoToolHandler('plombier')('check_contact', '{"part":"callback"}', '1', number);
+    expect(result?.output).toEqual({ status: 'valid_number' });
+  });
+
   it('isolates plumbing tools from the other scenarios and rejects malformed payloads', () => {
     const plumber = createDemoToolHandler('plombier');
     const regular = createDemoToolHandler('btp');

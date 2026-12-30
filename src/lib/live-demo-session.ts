@@ -25,6 +25,9 @@ const tools: FunctionTool[] = [
 
 const plumbingTools = Object.entries(plumberTools).map(([name, { label, fields }]) =>
   demoTool(name, label, fields));
+plumbingTools.push(demoTool('check_contact', 'Vérifier la dernière réponse sans transmettre de coordonnées', {
+  part: 'address pour une adresse, callback pour un numéro de rappel',
+}));
 
 // The Live API accepts this startup field before the installed SDK types include it.
 type DemoSessionConfig = MediaSessionConfig & { speech_eagerness?: 'low' };

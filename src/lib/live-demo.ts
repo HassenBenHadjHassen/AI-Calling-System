@@ -1,4 +1,4 @@
-import { createPlumberRequests } from './plumber-requests';
+import { checkPlumberContact, createPlumberRequests } from './plumber-requests';
 
 export const DEMO_DURATION_SECONDS = 180;
 
@@ -57,14 +57,23 @@ export function getDemoAction(name: string, args: Record<string, unknown>): Demo
 
 export function createDemoToolHandler(sector: DemoSector) {
   const plumberRequests = sector === 'plombier' ? createPlumberRequests() : null;
-  const actions: (DemoAction & { id: string })[] = [];
+  let actions: (DemoAction & { id: string })[] = [];
 
-  return (name: string, raw: string, id: string) => {
+  return (name: string, raw: string, id: string, latestInput = '') => {
     let args: unknown;
     try { args = JSON.parse(raw); } catch { return null; }
     if (!args || typeof args !== 'object' || Array.isArray(args)) return null;
     const fields = args as Record<string, unknown>;
-    if (plumberRequests) return plumberRequests(name, fields);
+    if (plumberRequests && name === 'check_contact') {
+      if (Object.keys(fields).length !== 1) return null;
+      const output = checkPlumberContact(fields.part, latestInput);
+      return output ? { output, actions } : null;
+    }
+    if (plumberRequests) {
+      const result = plumberRequests(name, fields);
+      if (result) actions = result.actions;
+      return result;
+    }
     const action = getDemoAction(name, fields);
     if (!action) return null;
     actions.unshift({ ...action, id });

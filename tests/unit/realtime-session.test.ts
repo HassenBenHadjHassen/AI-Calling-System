@@ -55,13 +55,15 @@ describe('Homepage GPT-Live session', () => {
       expect(prompt).toContain('La ville ou le code postal suffit');
       expect(prompt).toContain('Ne répète pas la même limite');
       expect(prompt).toContain('Si tu as déjà le numéro');
+      expect(prompt).toContain('Au numéro 20, dans quelle rue ?');
+      expect(prompt).toContain('Réserve « Merci, j’ai tout noté » aux demandes complètes');
       expect(prompt).toContain('le rendez-vous n’est pas encore confirmé');
       expect(prompt).not.toContain('Je ne peux pas encore vous confirmer vendredi');
       expect(prompt).not.toMatch(/Rien n’est envoyé|Aucun rendez-vous, déplacement|aucun plombier n’a été prévenu/i);
       expect(prompt).not.toMatch(/Starter|book_appointment|send_quote_sms|soins à domicile/);
     }
     expect(backend.tools.map(({ name }: { name: string }) => name)).toEqual([
-      'note_quote', 'note_visit', 'note_callback', 'withdraw_request',
+      'note_quote', 'note_visit', 'note_callback', 'withdraw_request', 'check_contact',
     ]);
     for (const tool of backend.tools) {
       expect(tool.strict).toBe(true);

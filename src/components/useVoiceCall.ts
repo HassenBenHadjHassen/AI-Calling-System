@@ -17,6 +17,8 @@ type Call = {
   ready: boolean;
   closing: boolean;
   prompt?: string;
+  latestInput: string;
+  lastInputEnd?: number;
 };
 
 function send(call: Call, event: ClientEvent) {
@@ -105,6 +107,8 @@ export default function useVoiceCall(initialSector: DemoSector) {
 
   const sendText = (call: Call, text: string) => {
     if (!call.ready || call.closing || call.channel.readyState !== 'open') return;
+    call.latestInput = text;
+    call.lastInputEnd = undefined;
     setMessages((previous) => [...previous, { id: crypto.randomUUID(), speaker: 'user', text }]);
     send(call, { type: 'response.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } });
     send(call, { type: 'response.create' });
@@ -138,7 +142,7 @@ export default function useVoiceCall(initialSector: DemoSector) {
       }
       const peer = new RTCPeerConnection();
       const channel = peer.createDataChannel('oai-events');
-      call = { peer, channel, controller: new AbortController(), timers: new Set(), handledTools: new Set(), pendingTools: 0, ready: false, closing: false, prompt };
+      call = { peer, channel, controller: new AbortController(), timers: new Set(), handledTools: new Set(), pendingTools: 0, ready: false, closing: false, prompt, latestInput: '' };
       const current = call;
       callRef.current = current;
       const connectionTimeout = setTimeout(() => fail('La connexion prend trop de temps. Veuillez réessayer.'), 40_000);
@@ -183,6 +187,11 @@ export default function useVoiceCall(initialSector: DemoSector) {
           case 'session.input_transcript.delta':
           case 'session.output_transcript.delta': {
             const speaker = event.type === 'session.input_transcript.delta' ? 'user' : 'ai';
+            if (speaker === 'user' && sector.id === 'plombier') {
+              const continues = current.lastInputEnd !== undefined && event.start_ms - current.lastInputEnd < 1500;
+              current.latestInput = continues ? current.latestInput + event.delta : event.delta;
+              current.lastInputEnd = event.end_ms;
+            }
             setMessages((previous) => appendTranscript(previous, speaker, event.delta, event.start_ms, event.end_ms, event.event_id));
             break;
           }
@@ -195,7 +204,7 @@ export default function useVoiceCall(initialSector: DemoSector) {
               const item = nested.item as { type?: string; name?: string; arguments?: string; call_id?: string } | undefined;
               if (item?.type !== 'function_call' || !item.call_id || current.handledTools.has(item.call_id)) break;
               current.handledTools.add(item.call_id);
-              const result = handleTool(item.name || '', item.arguments || '{}', item.call_id);
+              const result = handleTool(item.name || '', item.arguments || '{}', item.call_id, current.latestInput);
               if (result) setActions(result.actions);
               send(current, {
                 type: 'response.item.create',

@@ -1,4 +1,5 @@
 import type { DemoAction } from './live-demo';
+import { normalizePhoneNumber } from './validation/phone';
 
 const reference = 'Vide pour créer une demande. Pour une correction, référence reçue lors de la création.';
 
@@ -27,6 +28,30 @@ export const plumberTools = {
 type Tool = keyof typeof plumberTools;
 type Request = { tool: Tool; fields: Record<string, string> };
 const privateDetails = /@|(?:\d[ .-]?){9,}|https?:|\b(?:digicode|code d’accès|iban|mot de passe)\b/i;
+const numberWords = new Set([
+  'zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix',
+  'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'vingt', 'vingts', 'trente',
+  'quarante', 'cinquante', 'soixante', 'cent', 'cents', 'mille', 'et',
+]);
+
+// Inspect the caller's latest words in memory. Only the outcome goes back to the model.
+export function checkPlumberContact(part: unknown, input: string) {
+  const text = input.trim().replace(/[.,!?]+$/, '');
+  if (part === 'address') {
+    const number = text.toLowerCase().replace(/^(?:au\s+)?(?:numéro\s+)?/, '').replace(/\s*(?:bis|ter)$/, '');
+    if (/^\d{1,4}$/.test(number) || number.split(/[\s-]+/).every(word => numberWords.has(word))) {
+      return { status: 'missing_street' };
+    }
+    return { status: 'check_street_and_locality' };
+  }
+  if (part !== 'callback') return null;
+  const digits = text.replace(/\D/g, '');
+  if (!digits || /[^\d+\s().-]/.test(text)) return { status: 'check_spoken_digits' };
+  const domestic = /^0[1-9]\d{8}$/.test(digits);
+  const international = /^(?:\+33|0033)/.test(text.replace(/[\s().-]/g, ''));
+  const valid = (domestic || international) && /^\+33[1-9]\d{8}$/.test(normalizePhoneNumber(text));
+  return valid ? { status: 'valid_number' } : { status: 'invalid_number', digitCount: digits.length };
+}
 
 // Keep references local to one call. A correction can only change the fields
 // supplied for a matching request, even if several tool events arrive together.
