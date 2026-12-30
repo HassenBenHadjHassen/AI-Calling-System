@@ -125,7 +125,7 @@ export default function VoiceSimulator({ preview = false, plumberOnly = false }:
             </div>
             <aside className="space-y-4 border-t border-[#e6e2dc] pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7">
               <h2>Actions simulées</h2>
-              <p>{plumber ? 'Utilisez des exemples sans coordonnées. Les demandes restent sur cette page. Aucun plombier ne sera envoyé.'
+              <p>{plumber ? 'Utilisez un nom, une adresse et un numéro inventés. Les demandes restent sur cette page. Aucun plombier ne sera envoyé.'
                 : 'Utilisez des informations fictives. Les rendez-vous, les rappels et les SMS sont simulés dans cette page.'}</p>
               <div role="log" aria-label="Actions simulées" className="space-y-3">
                 {actions.length === 0 ? <p className={styles.notice}>Vos demandes apparaîtront ici.</p> :

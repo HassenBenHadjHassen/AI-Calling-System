@@ -49,6 +49,9 @@ describe('Homepage GPT-Live session', () => {
       expect(prompt).toContain('Julien');
       expect(prompt).toContain('Appelez immédiatement le 112');
       expect(prompt).toContain('confirme uniquement ce que tu as compris');
+      expect(prompt).toContain('Ne promets ni passage, ni rappel');
+      expect(prompt).toContain('Ne la renvoie pas vers l’entreprise');
+      expect(prompt).toContain('Ne répète pas les coordonnées');
       expect(prompt).not.toMatch(/Rien n’est envoyé|Aucun rendez-vous, déplacement|aucun plombier n’a été prévenu/i);
       expect(prompt).not.toMatch(/Starter|book_appointment|send_quote_sms|soins à domicile/);
     }
@@ -57,6 +60,9 @@ describe('Homepage GPT-Live session', () => {
     ]);
     for (const tool of backend.tools) {
       expect(tool.strict).toBe(true);
+      for (const field of ['name', 'address', 'phone']) {
+        expect(tool.parameters.properties).not.toHaveProperty(field);
+      }
       expect(tool.parameters.additionalProperties).toBe(false);
       expect(tool.parameters.required).toEqual(Object.keys(tool.parameters.properties));
     }
