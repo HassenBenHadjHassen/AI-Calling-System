@@ -41,6 +41,7 @@ describe('Homepage GPT-Live session', () => {
     expect(await response.json()).toEqual(result);
     const { session } = create.mock.calls[0][0];
     expect(session.audio.output.voice).toEqual({ id: 'voice_test_julien' });
+    expect(session.speech_eagerness).toBe('low');
     expect(session.store).toBe(false);
     expect(session.instructions).toContain('Voix masculine');
     expect(session.input[0].content[0].text).toContain('Bonjour, qu’est-ce que je peux faire pour vous ?');
@@ -76,6 +77,25 @@ describe('Homepage GPT-Live session', () => {
     }
   });
 
+  it('puts leak severity before scheduling and models short, conversational questions', async () => {
+    await post(request({ sector: 'plombier', sdp }));
+    const { session } = create.mock.calls[0][0];
+    for (const prompt of [session.instructions, session.delegation.responses.instructions]) {
+      expect(prompt).toContain('précise le débit avant de demander le créneau');
+      expect(prompt).toContain('Si le débit est déjà clair, ne repose pas la question');
+      expect(prompt).toContain('Demande le créneau seulement s’il manque');
+    }
+
+    const replies = Array.from(session.instructions.matchAll(/^Julien : « (.+) »$/gm), ([, reply]) => reply);
+    expect(replies.slice(0, 5)).toEqual([
+      'Ça coule beaucoup ou c’est plutôt du goutte-à-goutte ?',
+      'Vous voudriez qu’on passe quand ?',
+      'Vous pouvez me donner votre adresse ?',
+      'C’est dans quelle ville ?',
+      'Je peux vous joindre à quel numéro ?',
+    ]);
+  });
+
   it.each(['gpt-live-1.2', 'gpt-live-1'])('requires a separate phone read-back before moving on with %s', async model => {
     const original = settings.OPENAI_LIVE_MODEL;
     try {
@@ -104,7 +124,9 @@ describe('Homepage GPT-Live session', () => {
     await post(request({ sector: 'plombier', sdp }));
     const { session } = create.mock.calls[0][0];
     expect(session.instructions).toContain('Une seule réponse par tour');
+    expect(session.instructions).toContain('Ne dis jamais « Je vous écoute », « Je regarde » ou « Je vérifie le numéro »');
     expect(session.instructions).toContain('Attends le résultat en silence');
+    expect(session.instructions).toContain('Commence directement par la question utile ou la relecture');
     expect(session.instructions).toContain('remercie une seule fois');
     expect(session.instructions).toContain('Si elle coupe la relecture du numéro');
     expect(session.instructions).not.toMatch(/j’ai tout noté|il faudra vérifier|je regarde ça/i);
