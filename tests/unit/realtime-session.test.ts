@@ -48,6 +48,8 @@ describe('Homepage GPT-Live session', () => {
     for (const prompt of [session.instructions, backend.instructions]) {
       expect(prompt).toContain('Julien');
       expect(prompt).toContain('Appelez immédiatement le 112');
+      expect(prompt).toContain('confirme uniquement ce que tu as compris');
+      expect(prompt).not.toMatch(/Rien n’est envoyé|Aucun rendez-vous, déplacement|aucun plombier n’a été prévenu/i);
       expect(prompt).not.toMatch(/Starter|book_appointment|send_quote_sms|soins à domicile/);
     }
     expect(backend.tools.map(({ name }: { name: string }) => name)).toEqual([

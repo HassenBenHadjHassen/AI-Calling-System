@@ -24,7 +24,7 @@ const tools: FunctionTool[] = [
 ];
 
 const plumbingTools = Object.entries(plumberTools).map(([name, { label, fields }]) =>
-  demoTool(name, label + ' sur cet écran uniquement. Aucune action externe.', fields));
+  demoTool(name, label, fields));
 
 // The Live API accepts this startup field before the installed SDK types include it.
 type DemoSessionConfig = MediaSessionConfig & { speech_eagerness?: 'low' };
@@ -96,7 +96,7 @@ export function buildLiveDemoSession(sectorId: DemoSector): DemoSessionConfig {
   const { conversation, backend } = plumber ? plumberPrompts(legacyModel) : standardPrompts(sector, legacyModel);
   const voice = plumber ? env.OPENAI_PLUMBER_VOICE : env.OPENAI_LIVE_VOICE;
   const opening = plumber
-    ? `Salue la personne dès maintenant en français de France. Dis d’une voix posée « ${sector.greeting} » Puis écoute sa réponse en silence.`
+    ? `Dis une seule fois, d’une voix posée, exactement « ${sector.greeting} » Puis écoute en silence.`
     : `Dis ce qui suit à un rythme tranquille. Fais une courte pause après la présentation, puis pose la question d’une voix détendue. « ${sector.greeting} »`;
 
   return {
