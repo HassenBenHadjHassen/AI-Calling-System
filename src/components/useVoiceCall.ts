@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClientEvent, ServerEvent } from 'openai/resources/live/live';
-import { appendTranscript, DEMO_DURATION_SECONDS, DEMO_SECTORS, getDemoAction, type DemoAction, type DemoMessage } from '@/lib/live-demo';
+import { appendTranscript, createDemoToolHandler, DEMO_DURATION_SECONDS, DEMO_SECTORS, type DemoAction, type DemoMessage, type DemoSector } from '@/lib/live-demo';
 
 type CallState = 'idle' | 'connecting' | 'connected' | 'closing' | 'error';
 type Call = {
@@ -10,6 +10,7 @@ type Call = {
   channel: RTCDataChannel;
   controller: AbortController;
   stream?: MediaStream;
+  silentInput?: AudioContext;
   timers: Set<ReturnType<typeof setTimeout>>;
   handledTools: Set<string>;
   pendingTools: number;
@@ -39,8 +40,8 @@ function waitForIce(peer: RTCPeerConnection, signal: AbortSignal) {
   });
 }
 
-export default function useVoiceCall(initialSector = 0) {
-  const [selectedSector, setSelectedSector] = useState(initialSector);
+export default function useVoiceCall(initialSector: DemoSector) {
+  const [selectedSector, setSelectedSector] = useState(() => DEMO_SECTORS.findIndex(item => item.id === initialSector));
   const [callState, setCallState] = useState<CallState>('idle');
   const [messages, setMessages] = useState<DemoMessage[]>([]);
   const [actions, setActions] = useState<(DemoAction & { id: string })[]>([]);
@@ -63,6 +64,7 @@ export default function useVoiceCall(initialSector = 0) {
       call.controller.abort();
       call.timers.forEach(clearTimeout);
       call.stream?.getTracks().forEach((track) => track.stop());
+      void call.silentInput?.close();
       call.channel.close();
       call.peer.close();
     }
@@ -111,6 +113,7 @@ export default function useVoiceCall(initialSector = 0) {
 
   const startCall = async (prompt?: string) => {
     if (callRef.current) return;
+    const handleTool = createDemoToolHandler(sector.id);
     setCallState('connecting');
     setMessages([]);
     setActions([]);
@@ -145,7 +148,7 @@ export default function useVoiceCall(initialSector = 0) {
         if (callRef.current !== current || !audioRef.current) return;
         audioRef.current.srcObject = new MediaStream([track]);
         void audioRef.current.play().catch(() => {
-          if (callRef.current === current) setNotice('Appuyez sur Lecture dans le lecteur audio pour entendre l’assistante.');
+          if (callRef.current === current) setNotice('Appuyez sur Lecture dans le lecteur audio pour entendre la réponse.');
         });
       };
       peer.onconnectionstatechange = () => {
@@ -162,11 +165,12 @@ export default function useVoiceCall(initialSector = 0) {
         if (!event || typeof event !== 'object') return;
         switch (event.type) {
           case 'session.started': {
-            // Only report the active voice settings, never the session ID or conversation.
+            // Only report the active voice settings, never IDs or conversation.
             const session = event.session as typeof event.session & { speech_eagerness?: string };
+            const voice = session.audio?.output?.voice;
             console.info('[VoxFlow] Active settings', {
               model: session.model,
-              voice: session.audio?.output?.voice,
+              voice: typeof voice === 'object' ? 'custom' : voice,
               speech_eagerness: session.speech_eagerness ?? 'unreported',
             });
             clearTimeout(connectionTimeout);
@@ -191,19 +195,13 @@ export default function useVoiceCall(initialSector = 0) {
               const item = nested.item as { type?: string; name?: string; arguments?: string; call_id?: string } | undefined;
               if (item?.type !== 'function_call' || !item.call_id || current.handledTools.has(item.call_id)) break;
               current.handledTools.add(item.call_id);
-              let action: DemoAction | null = null;
-              try {
-                const args: unknown = JSON.parse(item.arguments || '{}');
-                if (args && typeof args === 'object' && !Array.isArray(args)) action = getDemoAction(item.name || '', args as Record<string, unknown>);
-              } catch { /* Return an explicit error rather than claim a successful action. */ }
-              if (action) setActions((previous) => [{ ...action, id: item.call_id! }, ...previous]);
+              const result = handleTool(item.name || '', item.arguments || '{}', item.call_id);
+              if (result) setActions(result.actions);
               send(current, {
                 type: 'response.item.create',
                 item: {
                   type: 'function_call_output', call_id: item.call_id,
-                  output: JSON.stringify(action
-                    ? { status: 'displayed', message: 'Demande affichée dans le navigateur uniquement. Aucune transmission externe.' }
-                    : { status: 'error', message: 'Action inconnue ou arguments invalides.' }),
+                  output: JSON.stringify(result?.output ?? { status: 'error', message: 'Action inconnue ou arguments invalides.' }),
                 },
               });
               current.pendingTools += 1;
@@ -230,8 +228,18 @@ export default function useVoiceCall(initialSector = 0) {
         setMicAvailable(true);
       } catch {
         if (callRef.current !== current) return;
-        peer.addTransceiver('audio', { direction: 'recvonly' });
-        setNotice('Microphone indisponible ou refusé. Écrivez vos messages : l’assistante vous répondra à voix haute.');
+        // GPT-Live needs an active input track even to greet a text-only caller.
+        // This stream carries silence and never opens a capture device.
+        const context = current.silentInput = new AudioContext();
+        const silence = context.createConstantSource();
+        silence.offset.value = 0;
+        const destination = context.createMediaStreamDestination();
+        silence.connect(destination);
+        silence.start();
+        current.stream = destination.stream;
+        peer.addTrack(current.stream.getAudioTracks()[0], current.stream);
+        void context.resume().catch(() => fail('Impossible de démarrer le son. Veuillez réessayer.'));
+        setNotice('Microphone indisponible ou refusé. Écrivez vos messages pour entendre la réponse à voix haute.');
       }
       if (callRef.current !== current) return;
       const offer = await peer.createOffer();

@@ -2,6 +2,8 @@ import type { FunctionTool, MediaSessionConfig } from 'openai/resources/live/liv
 import { DEMO_SECTORS, type DemoSector } from './live-demo';
 import { env } from './env';
 import { StripeConfigService } from './services/stripe-config.service';
+import { plumberPrompts } from './plumber-prompt';
+import { plumberTools } from './plumber-requests';
 
 function demoTool(name: string, description: string, fields: Record<string, string>): FunctionTool {
   return {
@@ -21,15 +23,16 @@ const tools: FunctionTool[] = [
   demoTool('request_human_callback', 'Afficher la demande de rappel sans programmer d’appel.', { topic: 'Objet du rappel' }),
 ];
 
+const plumbingTools = Object.entries(plumberTools).map(([name, { label, fields }]) =>
+  demoTool(name, label + ' sur cet écran uniquement. Aucune action externe.', fields));
+
 // The Live API accepts this startup field before the installed SDK types include it.
 type DemoSessionConfig = MediaSessionConfig & { speech_eagerness?: 'low' };
 
-export function buildLiveDemoSession(sectorId: DemoSector): DemoSessionConfig {
-  const sector = DEMO_SECTORS.find((item) => item.id === sectorId)!;
-  const legacyModel = env.OPENAI_LIVE_MODEL === 'gpt-live-1';
+function standardPrompts(sector: (typeof DEMO_SECTORS)[number], legacyModel: boolean) {
   const config = StripeConfigService.getConfig();
   const facts = `VoxFlow AI propose l’accueil téléphonique automatisé, la qualification des appels, les demandes de rendez-vous, les liens de devis et le suivi SMS.
-Les scénarios présentés sont la santé et les soins à domicile, le bâtiment et les artisans, et l’accueil général des entreprises.
+Les scénarios présentés sont la santé et les soins à domicile, le bâtiment et les artisans, la plomberie et l’accueil général des entreprises.
 Tarifs configurés en euros HT : Starter ${config.starterMonthlyPrice}/mois pour ${config.starterMinutes} minutes ; Pro ${config.proMonthlyPrice}/mois pour ${config.proMinutes} minutes ; Entreprise ${config.enterpriseMonthlyPrice}/mois pour ${config.enterpriseMinutes} minutes.
 Tarifs mensuels avec facturation annuelle : Starter ${config.starterAnnualPrice}, Pro ${config.proAnnualPrice}, Entreprise ${config.enterpriseAnnualPrice}. Les modalités sont à vérifier sur la page tarifs.
 Le projet dispose d’un agenda interne et d’une intégration Google Calendar configurable. Ne promets pas une intégration Doctolib ou Outlook disponible, un hébergement en France, une certification ou un délai de mise en service garanti.
@@ -43,7 +46,7 @@ Ne donne pas de diagnostic ni de conseil médical personnalisé. En cas d’urge
   const appointmentRules = `Pour une même demande, réunis les détails donnés au fil de l’appel. Une réponse courte complète la demande en cours. Seule une correction explicite remplace un détail déjà donné.
 « Demain matin » ou « jeudi après-midi » suffit pour le créneau. Ne redemande ni le jour ni l’heure. Dès que tu connais la prestation et le créneau, passe à book_appointment sans autre question.
 S’il manque un détail, pose une seule question puis attends la réponse. Évite les phrases d’attente comme « Je regarde » : tu n’as pas d’agenda à consulter.`;
-  const careExample = sectorId === 'sante'
+  const careExample = sector.id === 'sante'
     ? `Exemple de conversation :
 Appelant : « Je voudrais des soins à domicile demain matin. »
 Accueil : « C’est pour quel soin ? » (souligne doucement « quel » et garde « soin » bref et posé, sans monter dans les aigus.)
@@ -83,12 +86,25 @@ Pour send_quote_sms, vérifie la nature du projet. Si un détail manque, demande
 Utilise request_human_callback pour une demande de rappel et trigger_urgent_alert uniquement pour une demande prioritaire hors urgence réelle.
 Réponds uniquement avec les faits disponibles, sans inventer de disponibilités, de remises ou de fonctionnalités.`;
 
+  return { conversation, backend };
+}
+
+export function buildLiveDemoSession(sectorId: DemoSector): DemoSessionConfig {
+  const sector = DEMO_SECTORS.find((item) => item.id === sectorId)!;
+  const legacyModel = env.OPENAI_LIVE_MODEL === 'gpt-live-1';
+  const plumber = sectorId === 'plombier';
+  const { conversation, backend } = plumber ? plumberPrompts(legacyModel) : standardPrompts(sector, legacyModel);
+  const voice = plumber ? env.OPENAI_PLUMBER_VOICE : env.OPENAI_LIVE_VOICE;
+  const opening = plumber
+    ? `Salue la personne dès maintenant en français de France. Dis d’une voix posée « ${sector.greeting} » Puis écoute sa réponse en silence.`
+    : `Dis ce qui suit à un rythme tranquille. Fais une courte pause après la présentation, puis pose la question d’une voix détendue. « ${sector.greeting} »`;
+
   return {
     model: env.OPENAI_LIVE_MODEL, store: false,
     ...(!legacyModel && { speech_eagerness: 'low' as const }),
-    audio: { output: { voice: env.OPENAI_LIVE_VOICE } },
+    audio: { output: { voice: voice.startsWith('voice_') ? { id: voice } : voice } },
     instructions: conversation,
-    input: [{ role: 'developer', content: [{ type: 'input_text', text: `Dis ce qui suit à un rythme tranquille. Fais une courte pause après la présentation, puis pose la question d’une voix détendue. « ${sector.greeting} »` }] }],
+    input: [{ role: 'developer', content: [{ type: 'input_text', text: opening }] }],
     client: { data_channel: { allowed_client_events: ['response.item.create', 'response.create', 'session.close'] } },
     delegation: {
       type: 'responses',
@@ -96,7 +112,7 @@ Réponds uniquement avec les faits disponibles, sans inventer de disponibilités
         model: env.OPENAI_LIVE_BACKEND_MODEL,
         instructions: backend,
         reasoning: { effort: 'medium' }, max_output_tokens: 4096,
-        parallel_tool_calls: false, tools,
+        parallel_tool_calls: false, tools: plumber ? plumbingTools : tools,
       },
     },
   };

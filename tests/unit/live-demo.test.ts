@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { appendTranscript, getDemoAction, type DemoMessage } from '@/lib/live-demo';
+import { appendTranscript, createDemoToolHandler, getDemoAction, type DemoMessage } from '@/lib/live-demo';
 
 describe('GPT-Live demo events', () => {
+  it('isolates plumbing tools from the other scenarios and rejects malformed payloads', () => {
+    const plumber = createDemoToolHandler('plombier');
+    const regular = createDemoToolHandler('btp');
+    const args = JSON.stringify({ reference: '', reason: 'ma facture' });
+    expect(plumber('note_callback', '{', '1')).toBeNull();
+    expect(plumber('note_callback', '[]', '2')).toBeNull();
+    expect(plumber('send_quote_sms', '{}', '3')).toBeNull();
+    expect(plumber('note_callback', args, '4')?.actions[0].detail).toBe('ma facture');
+    expect(regular('note_callback', args, '5')).toBeNull();
+    const first = regular('send_quote_sms', '{}', '6');
+    const second = regular('book_appointment', '{}', '7');
+    expect(first?.actions).toHaveLength(1);
+    expect(second?.actions.map(action => action.id)).toEqual(['7', '6']);
+  });
+
   it('joins fragments for each speaker during overlapping speech', () => {
     let messages: DemoMessage[] = [];
     messages = appendTranscript(messages, 'user', 'Bonjour', 0, 400, 'user1');

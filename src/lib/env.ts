@@ -48,6 +48,7 @@ const envSchema = z.object({
   OPENAI_MODEL: z.string().default('gpt-4o-mini'),
   OPENAI_LIVE_MODEL: z.string().min(1).default('gpt-live-1.2'),
   OPENAI_LIVE_VOICE: z.string().trim().optional().transform((voice) => voice || 'brise'),
+  OPENAI_PLUMBER_VOICE: z.string().trim().optional().transform((voice) => voice || 'sillage'),
   OPENAI_LIVE_BACKEND_MODEL: z.string().min(1).default('gpt-5.6-terra'),
 
   // Provider Overrides (Native vs External)

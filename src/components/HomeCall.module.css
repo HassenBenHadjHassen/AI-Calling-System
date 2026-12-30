@@ -22,7 +22,7 @@
   background: #e9e5e0;
 }
 .tabs button {
-  padding: 9px 12px;
+  padding: 9px;
   border-radius: 100px;
   font-size: 13px;
   font-weight: 530;
@@ -129,6 +129,7 @@
   .live small, .header div > span { font-size: 12px; }
 }
 @media (max-width: 360px) {
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; }
   .tabs button { padding-inline: 0; font-size: 11px; }
   .header .status, .live > svg { display: none; }
 }

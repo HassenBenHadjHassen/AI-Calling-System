@@ -4,7 +4,7 @@ import { NextRequest } from 'next/server';
 const settings = vi.hoisted(() => ({
   OPENAI_API_KEY: 'sk-test-demo', APP_URL: 'http://localhost:3000',
   OPENAI_LIVE_MODEL: 'gpt-live-1.2', OPENAI_LIVE_BACKEND_MODEL: 'gpt-5.6-terra',
-  OPENAI_LIVE_VOICE: 'brise',
+  OPENAI_LIVE_VOICE: 'brise', OPENAI_PLUMBER_VOICE: 'voice_test_julien',
 }));
 vi.mock('@/lib/env', () => ({ env: settings }));
 vi.mock('@/lib/services/stripe-config.service', () => ({ StripeConfigService: { getConfig: () => ({
@@ -35,6 +35,44 @@ beforeEach(async () => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 
 describe('Homepage GPT-Live session', () => {
+  it('uses the dedicated French male plumber voice with local plumbing tools only', async () => {
+    const response = await post(request({ sector: 'plombier', sdp }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual(result);
+    const { session } = create.mock.calls[0][0];
+    expect(session.audio.output.voice).toEqual({ id: 'voice_test_julien' });
+    expect(session.store).toBe(false);
+    expect(session.instructions).toContain('Voix masculine');
+    expect(session.input[0].content[0].text).toContain('Bonjour, qu’est-ce que je peux faire pour vous ?');
+    const backend = session.delegation.responses;
+    for (const prompt of [session.instructions, backend.instructions]) {
+      expect(prompt).toContain('Julien');
+      expect(prompt).toContain('Appelez immédiatement le 112');
+      expect(prompt).not.toMatch(/Starter|book_appointment|send_quote_sms|soins à domicile/);
+    }
+    expect(backend.tools.map(({ name }: { name: string }) => name)).toEqual([
+      'note_quote', 'note_visit', 'note_callback', 'withdraw_request',
+    ]);
+    for (const tool of backend.tools) {
+      expect(tool.strict).toBe(true);
+      expect(tool.parameters.additionalProperties).toBe(false);
+      expect(tool.parameters.required).toEqual(Object.keys(tool.parameters.properties));
+    }
+  });
+
+  it('accepts a built-in plumber voice and rejects browser voice overrides', async () => {
+    const original = settings.OPENAI_PLUMBER_VOICE;
+    try {
+      settings.OPENAI_PLUMBER_VOICE = 'sillage';
+      expect((await post(request({ sector: 'plombier', sdp, voice: 'other' }))).status).toBe(400);
+      expect((await post(request({ sector: 'plombier', sdp }))).status).toBe(201);
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(create.mock.calls[0][0].session.audio.output.voice).toBe('sillage');
+    } finally {
+      settings.OPENAI_PLUMBER_VOICE = original;
+    }
+  });
+
   it.each(['voxflow', 'sante', 'btp'])('exchanges SDP with a server-owned GPT-Live configuration for %s', async (sector) => {
     const response = await post(request({ sector, sdp }));
     expect(response.status).toBe(201);

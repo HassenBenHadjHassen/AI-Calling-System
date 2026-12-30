@@ -1,6 +1,14 @@
 # Homepage GPT-Live demo
 
-The public homepage (`/#demo`) and `/demo` share a French GPT-Live assistant with general business, healthcare reception, and building services scenarios. The general VoxFlow presentation is selected initially.
+The homepage (`/#demo`) and `/demo` offer general business, healthcare, building services and plumbing calls. Open [the plumbing demo](http://localhost:3000/metiers/plombier) to go straight to Julien.
+
+## Julien, the plumbing receptionist
+
+The plumber uses the existing GPT-Live connection with a dedicated French male voice. Set `OPENAI_PLUMBER_VOICE` on the server to the saved `voice_…` ID from the same OpenAI project to use Julien’s custom voice. If unset, the plumber uses [Sillage](https://developers.openai.com/api/docs/guides/live-conversations), a built-in French male voice. The other scenarios use `OPENAI_LIVE_VOICE`. Restart the server after changing a voice.
+
+The voice description and conversation rules live in [plumber-prompt.ts](../src/lib/plumber-prompt.ts). They adapt the earlier `fr-plombier-3` intake, greeting and corrections to GPT-Live. The plumber only displays and updates local requests. No prices, dispatch, appointment booking, SMS or callbacks are provided. The prompt directs callers in immediate danger in France to [emergency services](https://www.service-public.gouv.fr/particuliers/vosdroits/F33954).
+
+Try a quote with “Je voudrais un devis pour remplacer six robinets de jardin en juin.” Then say “Sept finalement.” One quote should remain with seven taps, the replacement work and June. Add a callback about a bill, then withdraw just the callback. A new call starts with an empty list.
 
 ## Local setup
 
@@ -10,6 +18,7 @@ Use Node.js 22.6 or newer. Install the existing dependencies with `npm install`,
 OPENAI_API_KEY=<your OpenAI project API key>
 OPENAI_LIVE_MODEL=gpt-live-1.2
 OPENAI_LIVE_VOICE=brise
+OPENAI_PLUMBER_VOICE=sillage
 OPENAI_LIVE_BACKEND_MODEL=gpt-5.6-terra
 APP_URL=http://localhost:3000
 ```
@@ -30,7 +39,7 @@ The homepage voice demo needs no database, Twilio, Vapi, Stripe API connection, 
 
 ## Connection and behavior
 
-1. The browser creates an audio peer and event channel, gathers ICE candidates, and posts `{ sector, sdp }` to `/api/realtime-session`.
+1. The browser creates an audio peer and event channel, gathers ICE candidates, and posts `{ sector, sdp }` to `/api/realtime-session`. If microphone access is denied, a silent Web Audio track [keeps the input active for the spoken greeting](https://developers.openai.com/api/docs/guides/live-conversations#greet-before-the-caller-speaks) and callers can type.
 2. The server validates the request and origin, applies limits, and calls `client.live.create()` (`POST /v1/live/sessions`). Models, voice, prompts and tools are controlled on the server. The browser receives only the session ID and SDP answer.
 3. The browser waits for `session.started`, then sends queued text through `response.item.create` and `response.create`. Transcripts use `session.input_transcript.delta` and `session.output_transcript.delta`.
 4. Detailed service questions and simulated actions use Responses delegation. Completed function calls from nested `response.output_item.done` events display a simulation card. Results report `displayed`, then the backend response continues after its completed event. The assistant acknowledges the request in ordinary phone language without claiming an external action took place.
@@ -49,7 +58,7 @@ All appointment, SMS, callback and alert tools are browser-only simulations. No 
 ## Verification
 
 ```powershell
-npx --no-install vitest run tests/unit/realtime-session.test.ts tests/unit/live-demo.test.ts
+npx --no-install vitest run tests/unit/realtime-session.test.ts tests/unit/live-demo.test.ts tests/unit/plumber-requests.test.ts
 npm run typecheck
 npx --no-install eslint src/components/VoiceSimulator.tsx src/lib/live-demo.ts src/lib/live-demo-session.ts src/app/api/realtime-session/route.ts
 npm run build

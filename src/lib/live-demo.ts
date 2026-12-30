@@ -1,3 +1,5 @@
+import { createPlumberRequests } from './plumber-requests';
+
 export const DEMO_DURATION_SECONDS = 180;
 
 export const DEMO_SECTORS = [
@@ -18,6 +20,16 @@ export const DEMO_SECTORS = [
     description: 'Qualification des travaux et demandes de devis',
     greeting: 'Bonjour, ici l’entreprise de rénovation. Quel est votre projet ?',
     prompts: ['Je souhaite un devis pour rénover une salle de bain de 15 m².', 'Comment transmettre les photos de mon chantier ?', 'Je voudrais prendre rendez-vous avec un artisan.'],
+  },
+  {
+    id: 'plombier', name: 'Plombier', business: 'Standard de plomberie', icon: '🔧',
+    description: 'Interventions, devis et rappels',
+    greeting: 'Bonjour, qu’est-ce que je peux faire pour vous ?',
+    prompts: [
+      'J’ai une fuite sous l’évier. Vous pouvez passer vendredi en fin de journée ?',
+      'Je voudrais un devis pour remplacer six robinets de jardin en juin.',
+      'Vous pourriez me rappeler au sujet de ma facture ?',
+    ],
   },
 ] as const;
 
@@ -41,6 +53,26 @@ export function getDemoAction(name: string, args: Record<string, unknown>): Demo
       return { icon: '📞', label: 'Demande de rappel simulée', detail: value('topic', 'Présentation des services VoxFlow AI') };
     default: return null;
   }
+}
+
+export function createDemoToolHandler(sector: DemoSector) {
+  const plumberRequests = sector === 'plombier' ? createPlumberRequests() : null;
+  const actions: (DemoAction & { id: string })[] = [];
+
+  return (name: string, raw: string, id: string) => {
+    let args: unknown;
+    try { args = JSON.parse(raw); } catch { return null; }
+    if (!args || typeof args !== 'object' || Array.isArray(args)) return null;
+    const fields = args as Record<string, unknown>;
+    if (plumberRequests) return plumberRequests(name, fields);
+    const action = getDemoAction(name, fields);
+    if (!action) return null;
+    actions.unshift({ ...action, id });
+    return {
+      actions: [...actions],
+      output: { status: 'displayed', message: 'Demande affichée dans le navigateur uniquement. Aucune transmission externe.' },
+    };
+  };
 }
 
 // Live fragments have no transcript.done event. Track each speaker separately

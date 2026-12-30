@@ -4,9 +4,10 @@ import OpenAI from 'openai';
 import { z } from 'zod';
 import { env } from '@/lib/env';
 import { buildLiveDemoSession } from '@/lib/live-demo-session';
+import { DEMO_SECTORS } from '@/lib/live-demo';
 
 const inputSchema = z.object({
-  sector: z.enum(['voxflow', 'sante', 'btp']).default('voxflow'),
+  sector: z.enum(DEMO_SECTORS.map(({ id }) => id)).default('voxflow'),
   // SDP is line-oriented: preserve the browser's final CRLF for the peer parser.
   sdp: z.string().min(1).max(64_000).startsWith('v=0').refine((sdp) => sdp.includes('m=audio'), 'Audio offer required'),
 }).strict();

@@ -1,4 +1,4 @@
-import { ArrowRight, AudioLines, CalendarCheck, Check, MessageSquareText, Phone, PhoneForwarded } from 'lucide-react';
+import { ArrowRight, AudioLines, CalendarCheck, Check, MessageSquareText, Phone, PhoneForwarded, Wrench } from 'lucide-react';
 import styles from './HomeCall.module.css';
 
 const examples = [
@@ -31,6 +31,16 @@ const examples = [
     icon: MessageSquareText,
     result: 'Lien de devis par SMS',
     detail: 'Rénovation · Photos et adresse à compléter',
+  },
+  {
+    label: 'Une fuite',
+    business: 'Plombier',
+    greeting: 'Bonjour, qu’est-ce que je peux faire pour vous ?',
+    request: 'J’ai une fuite sous l’évier. Vous pouvez passer vendredi soir ?',
+    route: 'Équipe de dépannage',
+    icon: Wrench,
+    result: 'Demande d’intervention',
+    detail: 'Fuite sous l’évier · Vendredi soir',
   },
 ];
 
@@ -89,7 +99,7 @@ export default function HomeCall({ selectedSector, selectSector, openLiveDemo }:
       </div>
       <button type="button" className={styles.live} onClick={openLiveDemo}>
         <span className={styles.phone}><Phone size={18} /></span>
-        <span><strong>Passer un appel en direct</strong><small>Parlez ou écrivez à l’assistante</small></span>
+        <span><strong>Passer un appel en direct</strong><small>Parlez ou écrivez au standard</small></span>
         <ArrowRight size={19} />
       </button>
     </div>
